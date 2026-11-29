@@ -67,6 +67,12 @@ if (typeof Element !== "undefined" && !Element.prototype.animate) {
     }) as unknown as Animation;
 }
 
+// Suppress noisy JSDOM HTMLCanvasElement.prototype.getContext() warnings from lazy <Dither />
+if (typeof HTMLCanvasElement !== "undefined") {
+  HTMLCanvasElement.prototype.getContext = (() =>
+    null) as unknown as typeof HTMLCanvasElement.prototype.getContext;
+}
+
 const defaultProfileRow = {
   id: "019488a0-7f28-7a54-8e47-cf42861e69ab",
   user_id: "019488a0-7f28-7a54-8e47-cf42861e69ab",

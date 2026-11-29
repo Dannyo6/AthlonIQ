@@ -253,7 +253,7 @@ export const SignInView: React.FC = () => {
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="e.g. Alex Mercer"
                     disabled={loading}
-                    className="w-full min-h-[44px] bg-athloniq-well border border-white/[0.12] rounded-xl pl-10 pr-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-athloniq-lime focus:ring-1 focus:ring-athloniq-lime/40"
+                    className="surface-well w-full min-h-[44px] bg-athloniq-well border border-white/[0.12] rounded-xl pl-10 pr-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-athloniq-lime focus:ring-1 focus:ring-athloniq-lime/40"
                   />
                 </div>
               </div>
@@ -282,7 +282,7 @@ export const SignInView: React.FC = () => {
                   disabled={loading}
                   required
                   aria-invalid={errorType === "validation" && !email.trim() ? true : undefined}
-                  className="w-full min-h-[44px] bg-athloniq-well border border-white/[0.12] rounded-xl pl-10 pr-3.5 py-2.5 text-sm text-white tabular-nums placeholder-slate-500 focus:outline-none focus:border-athloniq-lime focus:ring-1 focus:ring-athloniq-lime/40"
+                  className="surface-well w-full min-h-[44px] bg-athloniq-well border border-white/[0.12] rounded-xl pl-10 pr-3.5 py-2.5 text-sm text-white tabular-nums placeholder-slate-500 focus:outline-none focus:border-athloniq-lime focus:ring-1 focus:ring-athloniq-lime/40"
                 />
               </div>
             </div>
@@ -328,7 +328,7 @@ export const SignInView: React.FC = () => {
                     aria-invalid={
                       errorType === "validation" && password.length < 6 ? true : undefined
                     }
-                    className="w-full min-h-[44px] bg-athloniq-well border border-white/[0.12] rounded-xl pl-10 pr-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-athloniq-lime focus:ring-1 focus:ring-athloniq-lime/40"
+                    className="surface-well w-full min-h-[44px] bg-athloniq-well border border-white/[0.12] rounded-xl pl-10 pr-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-athloniq-lime focus:ring-1 focus:ring-athloniq-lime/40"
                   />
                 </div>
               </div>

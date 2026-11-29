@@ -87,7 +87,9 @@ export function mapDbProfileToDomain(row: ProfileDbRow): UserProfile {
 
 export function mapDomainProfileToDb(profile: Partial<UserProfile> & { id: string }): Record<string, any> {
   const dbData: Record<string, any> = { id: profile.id };
-  if (profile.email !== undefined) dbData.email = profile.email;
+  if (typeof profile.email === "string" && profile.email.trim().length > 0) {
+    dbData.email = profile.email.trim();
+  }
   if (profile.fullName !== undefined) dbData.full_name = profile.fullName;
   if (profile.age !== undefined) dbData.age = profile.age;
   if (profile.heightCm !== undefined) dbData.height_cm = profile.heightCm;
@@ -131,6 +133,30 @@ export const profilesRepo = {
 
   async upsertProfile(profile: Partial<UserProfile> & { id: string }): Promise<UserProfile> {
     const payload = mapDomainProfileToDb(profile);
+
+    if (!payload.email) {
+      let resolvedEmail = "";
+      try {
+        const { data: userData } = await supabase.auth.getUser();
+        resolvedEmail = userData?.user?.email?.trim() || "";
+      } catch {
+        resolvedEmail = "";
+      }
+      if (!resolvedEmail) {
+        try {
+          const { data: sessionData } = await supabase.auth.getSession();
+          resolvedEmail = sessionData?.session?.user?.email?.trim() || "";
+        } catch {
+          resolvedEmail = "";
+        }
+      }
+      if (resolvedEmail) {
+        payload.email = resolvedEmail;
+      } else {
+        delete payload.email;
+      }
+    }
+
     const { data, error } = await supabase
       .from("profiles")
       .upsert(payload)

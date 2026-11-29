@@ -400,12 +400,13 @@ export const AthloniqProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       ]);
 
       let cloudProfile = await profilesRepo.fetchProfile(userId);
+      const authEmail = (user?.email || "").trim();
       if (!cloudProfile) {
         // First sign in: initialize profile
         const initialProfile: UserProfile = {
           ...DEFAULT_PROFILE,
           id: userId,
-          email: user?.email || "",
+          email: authEmail,
           fullName: (user?.user_metadata?.full_name as string) || "",
         };
         cloudProfile = await profilesRepo.upsertProfile(initialProfile);
@@ -418,6 +419,8 @@ export const AthloniqProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
         // Seed initial preferences
         await preferencesRepo.upsertPreferences(userId, DEFAULT_PREFERENCES);
+      } else if (!cloudProfile.email && authEmail) {
+        cloudProfile = { ...cloudProfile, email: authEmail };
       }
 
       // Guard: discard if user signed out or changed during fetch
@@ -493,12 +496,21 @@ export const AthloniqProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     if (currentUserIdRef.current !== nextUserId) {
       currentUserIdRef.current = nextUserId;
       resetAllAthleteState();
+      if (nextUserId) {
+        setProfile((p) => ({
+          ...p,
+          id: nextUserId,
+          email: (user?.email || p.email || "").trim(),
+        }));
+      }
+    } else if (nextUserId && user?.email) {
+      setProfile((p) => (p.email ? p : { ...p, id: nextUserId, email: user.email!.trim() }));
     }
 
     if (nextUserId && !isDemoFixtureActive) {
       loadCloudState(nextUserId);
     }
-  }, [user?.id, isDemoFixtureActive, loadCloudState, resetAllAthleteState]);
+  }, [user?.id, user?.email, isDemoFixtureActive, loadCloudState, resetAllAthleteState]);
 
   // ---------------------------------------------------------------------------
   // Check for legacy localStorage data to offer one-time import
@@ -655,11 +667,16 @@ export const AthloniqProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   // ---------------------------------------------------------------------------
   const updateProfile = useCallback(
     (updates: Partial<UserProfile>) => {
+      const resolvedEmail = (updates.email || profile.email || user?.email || "").trim();
       executeOptimisticMutation(
         () => {
           const prev = profile;
           setProfile((p) => {
-            const next = { ...p, ...updates };
+            const next = {
+              ...p,
+              ...updates,
+              ...(resolvedEmail ? { email: resolvedEmail } : {}),
+            };
             if (updates.weightKg && updates.weightKg !== p.weightKg) {
               const pRef = calculateProteinReference(updates.weightKg);
               setGoals((g) => ({
@@ -678,11 +695,15 @@ export const AthloniqProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         async () => {
           if (!user?.id) return;
           const profilesRepo = await loadProfilesRepo();
-          await profilesRepo.upsertProfile({ ...updates, id: user.id });
+          await profilesRepo.upsertProfile({
+            ...updates,
+            id: user.id,
+            ...(resolvedEmail ? { email: resolvedEmail } : {}),
+          });
         }
       );
     },
-    [profile, executeOptimisticMutation, user?.id]
+    [profile, executeOptimisticMutation, user?.id, user?.email]
   );
 
   const updateEquipmentItem = useCallback(
@@ -714,12 +735,17 @@ export const AthloniqProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const confirmEquipment = useCallback(
     (confirmedItems: EquipmentItem[]) => {
+      const resolvedEmail = (profile.email || user?.email || "").trim();
       executeOptimisticMutation(
         () => {
           const prev = equipment;
           setEquipment(confirmedItems);
           const allConfirmed = confirmedItems.length > 0 && confirmedItems.every((i) => i.isConfirmed);
-          setProfile((p) => ({ ...p, equipmentConfirmed: allConfirmed }));
+          setProfile((p) => ({
+            ...p,
+            equipmentConfirmed: allConfirmed,
+            ...(resolvedEmail ? { email: resolvedEmail } : {}),
+          }));
           showToast("Home Gym Equipment Setup Confirmed", "success");
           return prev;
         },
@@ -731,11 +757,15 @@ export const AthloniqProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             loadProfilesRepo(),
           ]);
           await equipmentRepo.upsertEquipment(user.id, confirmedItems);
-          await profilesRepo.upsertProfile({ id: user.id, equipmentConfirmed: true });
+          await profilesRepo.upsertProfile({
+            id: user.id,
+            equipmentConfirmed: true,
+            ...(resolvedEmail ? { email: resolvedEmail } : {}),
+          });
         }
       );
     },
-    [equipment, executeOptimisticMutation, user?.id, showToast]
+    [equipment, profile.email, executeOptimisticMutation, user?.id, user?.email, showToast]
   );
 
   const updateGoals = useCallback(
@@ -837,9 +867,11 @@ export const AthloniqProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const completeOnboarding = useCallback(
     (finalData: Partial<UserProfile>) => {
+      const resolvedEmail = (finalData.email || profile.email || user?.email || "").trim();
       const mergedProfile: UserProfile = {
         ...profile,
         ...finalData,
+        ...(resolvedEmail ? { email: resolvedEmail } : {}),
         onboardingCompleted: true,
         onboardingStep: 5,
       };
@@ -874,7 +906,11 @@ export const AthloniqProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         async () => {
           if (!user?.id) return;
           const profilesRepo = await loadProfilesRepo();
-          await profilesRepo.upsertProfile({ ...mergedProfile, id: user.id });
+          await profilesRepo.upsertProfile({
+            ...mergedProfile,
+            id: user.id,
+            ...(resolvedEmail ? { email: resolvedEmail } : {}),
+          });
           if (Object.keys(calculatedGoals).length > 0) {
             const goalsRepo = await loadGoalsRepo();
             await goalsRepo.upsertGoals(user.id, { ...goals, ...calculatedGoals });
@@ -882,7 +918,7 @@ export const AthloniqProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         }
       );
     },
-    [profile, goals, executeOptimisticMutation, user?.id, showToast]
+    [profile, goals, executeOptimisticMutation, user?.id, user?.email, showToast]
   );
 
   const resetToDefaults = useCallback(() => {

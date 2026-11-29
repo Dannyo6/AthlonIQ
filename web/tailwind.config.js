@@ -12,6 +12,7 @@ export default {
           "card-alt": "#111316",
           surface: "#14171A",
           "surface-alt": "#1A1E22",
+          well: "#0A0B0D",
           border: "#1E2226",
           "border-alt": "#262B30",
           lime: {

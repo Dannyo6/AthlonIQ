@@ -186,7 +186,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
                     EQUIPMENT UNCONFIRMED ({unconfirmedEquipmentCount} ITEMS)
                   </Badge>
                 )}
-                <h2 className="font-display text-base font-bold text-white tracking-[0.015em] truncate">
+                <h2 className="font-display text-base font-bold text-white tracking-[0.015em] md:truncate">
                   {!profile.onboardingCompleted
                     ? "Finish setup to personalize calorie and training targets"
                     : "Confirm your gym equipment to unlock weight suggestions"}

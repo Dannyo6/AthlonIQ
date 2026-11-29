@@ -408,31 +408,12 @@ const AppShell: React.FC = () => {
 
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-xl bg-athloniq-card border border-white/[0.08] text-slate-300"
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl bg-athloniq-card border border-white/[0.08] text-slate-300"
               aria-label="Toggle menu"
             >
               {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
           </div>
-        </div>
-
-        {/* 1-Click Horizontal Quick Rail for Mobile */}
-        <div className="flex items-center gap-1.5 px-3 py-2 overflow-x-auto no-scrollbar border-t border-white/[0.04] bg-athloniq-dark/60">
-          {NAV_ITEMS.map((item) => (
-            <GuardedNavLink
-              key={item.id}
-              to={item.path}
-              className={({ isActive }) =>
-                `px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap transition-all border shrink-0 ${
-                  isActive
-                    ? "bg-athloniq-lime text-slate-950 font-bold border-athloniq-lime shadow-glow-lime"
-                    : "bg-athloniq-card-alt/80 text-slate-300 border-white/[0.06] hover:text-white"
-                }`
-              }
-            >
-              {item.short}
-            </GuardedNavLink>
-          ))}
         </div>
       </header>
 

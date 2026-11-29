@@ -1,6 +1,10 @@
 import { describe, it, expect, vi } from "vitest";
 import { supabase } from "@/lib/supabase";
-import { ProfileDbRowSchema, mapDbProfileToDomain } from "@/services/repo/profilesRepo";
+import {
+  ProfileDbRowSchema,
+  mapDbProfileToDomain,
+  profilesRepo,
+} from "@/services/repo/profilesRepo";
 import { FoodEntryDbRowSchema, mapDbFoodEntryToDomain, foodEntriesRepo } from "@/services/repo/foodEntriesRepo";
 import { WorkoutSessionDbRowSchema, ExerciseSetDbRowSchema, mapDbSetToDomain } from "@/services/repo/workoutSessionsRepo";
 import { RecoveryDbRowSchema, mapDbRecoveryToDomain } from "@/services/repo/recoveryRepo";
@@ -69,6 +73,92 @@ describe("Repository Zod Schema Validation & Domain Mapping", () => {
       };
 
       expect(() => ProfileDbRowSchema.parse(invalidRow)).toThrow();
+    });
+
+    it("resolves email from active Supabase session in upsertProfile when incoming profile email is null or blank", async () => {
+      const userId = "019488a0-7f28-7a54-8e47-cf42861e69ab";
+      const capturedPayloads: any[] = [];
+
+      const fromSpy = vi.spyOn(supabase, "from").mockImplementation(
+        () =>
+          ({
+            upsert: (payload: any) => {
+              capturedPayloads.push(payload);
+              return {
+                select: () => ({
+                  single: async () => ({
+                    data: {
+                      id: userId,
+                      email: payload.email ?? "session.athlete@athloniq.io",
+                      full_name: "Session Athlete",
+                      equipment_confirmed: true,
+                    },
+                    error: null,
+                  }),
+                }),
+              };
+            },
+          }) as any
+      );
+
+      const getUserSpy = vi.spyOn(supabase.auth, "getUser").mockResolvedValue({
+        data: {
+          user: {
+            id: userId,
+            email: "session.athlete@athloniq.io",
+          } as any,
+        },
+        error: null,
+      });
+
+      const getSessionSpy = vi.spyOn(supabase.auth, "getSession").mockResolvedValue({
+        data: {
+          session: {
+            user: {
+              id: userId,
+              email: "fallback.session@athloniq.io",
+            },
+          } as any,
+        },
+        error: null,
+      });
+
+      const resultFromNull = await profilesRepo.upsertProfile({
+        id: userId,
+        email: null as any,
+        equipmentConfirmed: true,
+      });
+
+      expect(capturedPayloads[0].email).toBe("session.athlete@athloniq.io");
+      expect(resultFromNull.email).toBe("session.athlete@athloniq.io");
+
+      // Also verify fallback to getSession when getUser returns null user and incoming email is blank
+      getUserSpy.mockResolvedValueOnce({ data: { user: null }, error: null } as any);
+
+      const resultFromBlank = await profilesRepo.upsertProfile({
+        id: userId,
+        email: "   ",
+        fullName: "Session Athlete",
+      });
+
+      expect(capturedPayloads[1].email).toBe("fallback.session@athloniq.io");
+      expect(resultFromBlank.email).toBe("fallback.session@athloniq.io");
+
+      // Even if both getUser and getSession lack an email, never send email: null or blank ""
+      getUserSpy.mockResolvedValueOnce({ data: { user: null }, error: null } as any);
+      getSessionSpy.mockResolvedValueOnce({ data: { session: null }, error: null } as any);
+
+      await profilesRepo.upsertProfile({
+        id: userId,
+        email: null as any,
+        onboardingCompleted: true,
+      });
+
+      expect(capturedPayloads[2]).not.toHaveProperty("email");
+
+      fromSpy.mockRestore();
+      getUserSpy.mockRestore();
+      getSessionSpy.mockRestore();
     });
   });
 
