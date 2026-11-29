@@ -1,0 +1,2328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AthlonIQ — Track and Ledger Spec Preview (UI-10A)</title>
+  <link rel="icon" type="image/svg+xml" href="../../web/public/favicon.svg" />
+  <style>
+    @font-face {
+      font-family: "Barlow Condensed";
+      font-style: normal;
+      font-weight: 700;
+      font-display: swap;
+      src: url("../../web/public/fonts/barlow-condensed-700.woff2") format("woff2");
+    }
+
+    @font-face {
+      font-family: "Inter";
+      font-style: normal;
+      font-weight: 300 800;
+      font-display: swap;
+      src: url("../../web/public/fonts/inter-var-latin.woff2") format("woff2");
+    }
+
+    :root {
+      --color-bg: #070809;
+      --color-card: #0d0f11;
+      --color-surface: #14171a;
+      --color-elevated: #181c20;
+      --color-well: #0a0b0d;
+      --color-border: #1e2226;
+      --color-border-hairline: rgba(255, 255, 255, 0.075);
+      --color-border-strong: rgba(255, 255, 255, 0.13);
+      --color-lime: #bef264;
+      --color-lime-hover: #a3e635;
+      --color-lime-tint: rgba(190, 242, 100, 0.12);
+      --color-lime-border: rgba(190, 242, 100, 0.34);
+      --color-lime-halo: rgba(190, 242, 100, 0.18);
+      --color-emerald: #10b981;
+      --color-emerald-tint: rgba(16, 185, 129, 0.14);
+      --color-emerald-border: rgba(16, 185, 129, 0.35);
+      --color-amber: #f59e0b;
+      --color-amber-tint: rgba(245, 158, 11, 0.14);
+      --color-text: #f1f5f9;
+      --color-text-muted: #94a3b8;
+      --color-text-subtle: #64748b;
+      --color-spine-mark: rgba(255, 255, 255, 0.14);
+      --color-white: #ffffff;
+      --color-ink-dark: #070809;
+      --color-sheen: rgba(255, 255, 255, 0.045);
+      --color-hover-bg: rgba(255, 255, 255, 0.04);
+      --color-ambient-lime: rgba(190, 242, 100, 0.055);
+      --color-ambient-emerald: rgba(16, 185, 129, 0.045);
+      --color-track-stroke: rgba(255, 255, 255, 0.036);
+      --color-scrim-center: rgba(7, 8, 9, 0.88);
+      --color-scrim-mid: rgba(7, 8, 9, 0.56);
+      --color-dock-bg: rgba(7, 8, 9, 0.92);
+      --color-shadow-modal: rgba(0, 0, 0, 0.65);
+      --color-inset-dark: rgba(0, 0, 0, 0.5);
+      --color-topbar-bg: rgba(13, 15, 17, 0.88);
+      --bg-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+      --motion-state: 200ms;
+      --motion-enter: 320ms;
+      --motion-ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--color-bg);
+      color: var(--color-text);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .font-display {
+      font-family: "Barlow Condensed", "Inter", sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.015em;
+    }
+
+    .wordmark-text {
+      font-family: "Barlow Condensed", "Inter", sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: var(--color-white);
+      line-height: 1;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--color-lime);
+      outline-offset: 2px;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      scroll-margin-top: 84px;
+    }
+
+    /* Preview Chrome Switcher Bar */
+    .preview-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      background: var(--color-topbar-bg);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--color-border-hairline);
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .preview-toolbar[hidden] {
+      display: none;
+    }
+
+    .toolbar-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toolbar-badge {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--color-lime);
+      background: var(--color-lime-tint);
+      border: 1px solid var(--color-lime-border);
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .switcher-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .switcher-tab {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--color-border-hairline);
+      background: var(--color-card);
+      color: var(--color-text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color var(--motion-state) ease, color var(--motion-state) ease, background-color var(--motion-state) ease;
+    }
+
+    .switcher-tab:hover {
+      color: var(--color-white);
+      border-color: var(--color-border-strong);
+    }
+
+    .switcher-tab[aria-selected="true"] {
+      background: var(--color-surface);
+      color: var(--color-lime);
+      border-color: var(--color-lime-border);
+    }
+
+    /* Layout Container for States */
+    .preview-workspace {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+    }
+
+    .preview-workspace.chromeless {
+      padding: 0;
+      gap: 0;
+    }
+
+    .state-section {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .state-section[hidden] {
+      display: none;
+    }
+
+    .state-caption {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 2px;
+    }
+
+    .state-caption h2 {
+      margin: 0;
+      font-size: 18px;
+      color: var(--color-white);
+    }
+
+    .state-caption p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--color-text-muted);
+    }
+
+    .preview-workspace.chromeless .state-caption {
+      display: none;
+    }
+
+    /* Stage Frames */
+    .desktop-frame {
+      width: 100%;
+      max-width: 1440px;
+      min-height: 820px;
+      margin: 0 auto;
+      border: 1px solid var(--color-border-hairline);
+      border-radius: 12px;
+      overflow: hidden;
+      background-color: var(--color-bg);
+      position: relative;
+      box-shadow: 0 24px 60px var(--color-shadow-modal);
+    }
+
+    .preview-workspace.chromeless .desktop-frame {
+      border: 0;
+      border-radius: 0;
+      min-height: 100vh;
+      box-shadow: none;
+    }
+
+    .mobile-frame {
+      width: 390px;
+      max-width: 100%;
+      min-height: 844px;
+      margin: 0 auto;
+      border: 1px solid var(--color-border-strong);
+      border-radius: 16px;
+      overflow: hidden;
+      background-color: var(--color-bg);
+      position: relative;
+      box-shadow: 0 24px 60px var(--color-shadow-modal);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .preview-workspace.chromeless .mobile-frame {
+      border: 0;
+      border-radius: 0;
+      margin: 0 auto;
+      box-shadow: none;
+    }
+
+    /* Authenticated Track-Lane Canvas */
+    .track-canvas {
+      background-color: var(--color-bg);
+      background-image:
+        var(--bg-grain),
+        radial-gradient(ellipse 65% 45% at 12% 0%, var(--color-ambient-lime), transparent 70%),
+        radial-gradient(ellipse 55% 42% at 92% 95%, var(--color-ambient-emerald), transparent 70%);
+      background-repeat: repeat, no-repeat, no-repeat;
+      background-size: 120px 120px, 100% 100%, 100% 100%;
+      position: relative;
+    }
+
+    .track-arcs-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      color: var(--color-track-stroke);
+      z-index: 0;
+    }
+
+    /* =====================================================================
+       STATE 1: THE SPINE (64px Collapsed + Hover-Expanded Overlay)
+       ===================================================================== */
+    .spine-showcase {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 24px;
+      padding: 28px;
+      min-height: 620px;
+    }
+
+    .spine-card-demo {
+      border: 1px solid var(--color-border-hairline);
+      border-radius: 12px;
+      background: var(--color-well);
+      padding: 20px;
+      display: flex;
+      gap: 24px;
+      align-items: stretch;
+      position: relative;
+      min-height: 560px;
+    }
+
+    .spine-rail {
+      width: 64px;
+      flex-shrink: 0;
+      background: var(--color-card);
+      border: 1px solid var(--color-border-hairline);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      position: relative;
+      z-index: 3;
+    }
+
+    .desktop-frame .spine-rail.anchored {
+      border-radius: 0;
+      border-top: 0;
+      border-bottom: 0;
+      border-left: 0;
+      min-height: 820px;
+    }
+
+    .spine-brand-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      border: 0;
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .spine-crest-intro {
+      animation: crestDraw var(--motion-enter) var(--motion-ease) 1 both;
+    }
+
+    @keyframes crestDraw {
+      from {
+        opacity: 0.4;
+        transform: scale(0.92);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .spine-nav-group {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .spine-indicator {
+      position: absolute;
+      left: 0;
+      top: 10px;
+      width: 3px;
+      height: 24px;
+      border-radius: 0 3px 3px 0;
+      background: var(--color-lime);
+      transition: transform var(--motion-state) var(--motion-ease);
+      pointer-events: none;
+    }
+
+    .spine-nav-btn {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--color-text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: color var(--motion-state) ease, background-color var(--motion-state) ease, border-color var(--motion-state) ease;
+    }
+
+    .spine-nav-btn:hover,
+    .spine-nav-btn:focus-visible {
+      color: var(--color-white);
+      background: var(--color-hover-bg);
+    }
+
+    .spine-nav-btn[aria-current="page"] {
+      color: var(--color-lime);
+      background: var(--color-surface);
+      border-color: var(--color-border-hairline);
+    }
+
+    /* Overlay Tooltip Pill */
+    .spine-tooltip {
+      position: absolute;
+      left: calc(100% + 12px);
+      top: 50%;
+      transform: translateY(-50%) translateX(-4px);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border-strong);
+      color: var(--color-white);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 10px;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity var(--motion-state) ease, transform var(--motion-state) var(--motion-ease);
+      box-shadow: 0 10px 24px var(--color-shadow-modal);
+      z-index: 20;
+    }
+
+    .spine-nav-btn:hover .spine-tooltip,
+    .spine-nav-btn:focus-visible .spine-tooltip,
+    .spine-nav-btn.force-tooltip .spine-tooltip {
+      opacity: 1;
+      transform: translateY(-50%) translateX(0);
+    }
+
+    .spine-lane-mark {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-family: "Barlow Condensed", "Inter", sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      color: var(--color-spine-mark);
+      user-select: none;
+      pointer-events: none;
+      padding: 8px 0;
+    }
+
+    .spine-footer-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+    }
+
+    .spine-ask-btn {
+      width: 44px;
+      min-height: 44px;
+      border-radius: 10px;
+      border: 1px solid var(--color-border-hairline);
+      background: var(--color-surface);
+      color: var(--color-text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 4px 0;
+      transition: border-color var(--motion-state) ease, color var(--motion-state) ease;
+    }
+
+    .spine-ask-btn:hover {
+      border-color: var(--color-lime-border);
+      color: var(--color-lime);
+    }
+
+    .avatar-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      border: 1px solid var(--color-border-hairline);
+      background: var(--color-well);
+      color: var(--color-text);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .avatar-btn:hover {
+      border-color: var(--color-border-strong);
+    }
+
+    /* Overlay Drawer / Account Popover */
+    .overlay-callout {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 8px 0 8px 4px;
+      gap: 16px;
+    }
+
+    .spec-note-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .spec-note {
+      border-left: 2px solid var(--color-border);
+      padding-left: 12px;
+    }
+
+    .spec-note strong {
+      display: block;
+      font-size: 13px;
+      color: var(--color-white);
+      margin-bottom: 2px;
+    }
+
+    .spec-note span {
+      display: block;
+      font-size: 12px;
+      color: var(--color-text-muted);
+      line-height: 1.45;
+    }
+
+    .account-popover-sample {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border-strong);
+      border-radius: 12px;
+      padding: 12px;
+      width: 240px;
+      box-shadow: 0 16px 36px var(--color-shadow-modal);
+    }
+
+    .account-popover-sample .pop-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--color-white);
+    }
+
+    .account-popover-sample .pop-email {
+      font-size: 12px;
+      color: var(--color-text-muted);
+      margin-bottom: 10px;
+    }
+
+    .pop-action {
+      width: 100%;
+      min-height: 44px;
+      border-radius: 8px;
+      border: 0;
+      background: transparent;
+      color: var(--color-text);
+      font-size: 12px;
+      font-weight: 500;
+      text-align: left;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--color-border-hairline);
+    }
+
+    .pop-action:hover {
+      background: var(--color-hover-bg);
+    }
+
+    /* =====================================================================
+       STATES 2 & 3: TODAY — RUN-OF-THE-DAY LEDGER (Desktop & Mobile)
+       ===================================================================== */
+    .app-shell-desktop {
+      display: flex;
+      min-height: 820px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .ledger-main {
+      flex: 1;
+      min-width: 0;
+      padding: 32px 44px 48px;
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .ledger-date {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--color-text-muted);
+      margin: 0 0 4px;
+    }
+
+    .ledger-greeting {
+      margin: 0 0 22px;
+      font-size: 36px;
+      line-height: 1.05;
+      color: var(--color-white);
+    }
+
+    /* Hero Strip (1-row hairline-divided bar) */
+    .hero-strip {
+      display: grid;
+      grid-template-columns: 1fr 1.45fr 1fr;
+      border-top: 1px solid var(--color-border-hairline);
+      border-bottom: 1px solid var(--color-border-hairline);
+      margin-bottom: 30px;
+    }
+
+    .hero-cell {
+      padding: 18px 20px 18px 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .hero-cell + .hero-cell {
+      padding-left: 24px;
+      border-left: 1px solid var(--color-border-hairline);
+    }
+
+    .hero-cell-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--color-text-muted);
+    }
+
+    .hero-kpi-row {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .hero-kpi-big {
+      font-size: 34px;
+      line-height: 1;
+      color: var(--color-white);
+    }
+
+    .hero-link {
+      min-height: 44px;
+      padding: 0 4px;
+      border: 0;
+      background: transparent;
+      color: var(--color-lime);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .hero-link:hover {
+      color: var(--color-lime-hover);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .fuel-numbers {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--color-white);
+    }
+
+    .fuel-numbers .muted {
+      color: var(--color-text-muted);
+      font-weight: 500;
+    }
+
+    .fuel-bar-track {
+      height: 6px;
+      width: 100%;
+      border-radius: 4px;
+      background: var(--color-well);
+      border: 1px solid var(--color-border-hairline);
+      display: flex;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .fuel-bar-energy {
+      width: 0%;
+      background: var(--color-lime);
+    }
+
+    .fuel-bar-protein-tick {
+      width: 0%;
+      background: var(--color-emerald);
+    }
+
+    .hero-next-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--color-white);
+      line-height: 1.2;
+    }
+
+    .hero-next-sub {
+      font-size: 12px;
+      color: var(--color-text-muted);
+    }
+
+    /* Provenance tap dot */
+    .prov-dot-btn {
+      min-width: 28px;
+      min-height: 28px;
+      padding: 0 6px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--color-text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+    }
+
+    .prov-dot-btn:hover {
+      background: var(--color-hover-bg);
+      border-color: var(--color-border-hairline);
+      color: var(--color-text);
+    }
+
+    .prov-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--color-amber);
+      display: inline-block;
+    }
+
+    .prov-dot.calculated {
+      background: var(--color-lime);
+    }
+
+    /* 2-Column Body Split: Vertical Timeline + Right Rail */
+    .ledger-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 44px;
+      align-items: start;
+    }
+
+    /* Vertical Timeline */
+    .timeline-column {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .timeline-section-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--color-text-muted);
+      margin: 0 0 14px;
+    }
+
+    .timeline-list {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .timeline-list::before {
+      content: "";
+      position: absolute;
+      left: 11px;
+      top: 18px;
+      bottom: 24px;
+      width: 1px;
+      background: var(--color-border-hairline);
+      z-index: 0;
+    }
+
+    .timeline-step {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 8px 0;
+    }
+
+    .timeline-node {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      flex-shrink: 0;
+      margin-top: 10px;
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--color-bg);
+    }
+
+    .timeline-node.active {
+      border: 2px solid var(--color-lime);
+      box-shadow: 0 0 0 4px var(--color-lime-halo);
+    }
+
+    .timeline-node.active::after {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--color-lime);
+    }
+
+    .timeline-node.done {
+      background: var(--color-emerald-tint);
+      border: 1px solid var(--color-emerald-border);
+      color: var(--color-emerald);
+    }
+
+    .timeline-node.pending {
+      border: 1.5px solid var(--color-border-strong);
+      background: var(--color-bg);
+    }
+
+    /* Active Checkpoint — Single Raised Surface per Screen */
+    .checkpoint-active-surface {
+      flex: 1;
+      min-width: 0;
+      background: var(--color-card);
+      border: 1px solid var(--color-lime-border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: inset 0 1px 0 0 var(--color-sheen);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Flat Checkpoint Row (Completed / Pending) */
+    .checkpoint-flat {
+      flex: 1;
+      min-width: 0;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--color-border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .checkpoint-step:last-child .checkpoint-flat {
+      border-bottom: 0;
+    }
+
+    .checkpoint-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--color-white);
+      margin: 0;
+    }
+
+    .checkpoint-sub {
+      font-size: 13px;
+      color: var(--color-text-muted);
+      margin: 2px 0 0;
+    }
+
+    .checkpoint-active-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .primary-cta-btn {
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 10px;
+      border: 0;
+      background: var(--color-lime);
+      color: var(--color-ink-dark);
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color var(--motion-state) ease, transform var(--motion-state) ease;
+    }
+
+    .primary-cta-btn:hover {
+      background: var(--color-lime-hover);
+    }
+
+    .ghost-action-btn {
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--color-border-hairline);
+      background: transparent;
+      color: var(--color-text);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .ghost-action-btn:hover {
+      border-color: var(--color-border-strong);
+      background: var(--color-hover-bg);
+    }
+
+    .inline-fields-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .mini-field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--color-text-muted);
+      margin-bottom: 4px;
+    }
+
+    .mini-well-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--color-border-hairline);
+      background: var(--color-well);
+      color: var(--color-white);
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    /* Right Rail (Hairline Rules Only, Zero Card Boxes) */
+    .right-rail {
+      border-left: 1px solid var(--color-border-hairline);
+      padding-left: 32px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .rail-section {
+      padding: 0 0 22px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid var(--color-border-hairline);
+    }
+
+    .rail-section:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .rail-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .rail-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--color-white);
+    }
+
+    .rail-meta {
+      font-size: 12px;
+      color: var(--color-text-muted);
+    }
+
+    .adherence-row {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .day-pill {
+      min-height: 44px;
+      border-radius: 10px;
+      border: 1px solid var(--color-border-hairline);
+      background: var(--color-well);
+      color: var(--color-text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .day-pill.logged {
+      background: var(--color-emerald-tint);
+      border-color: var(--color-emerald-border);
+      color: var(--color-white);
+    }
+
+    .day-pill.today {
+      border-color: var(--color-lime);
+      color: var(--color-lime);
+    }
+
+    .day-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 999px;
+      background: currentColor;
+      opacity: 0.75;
+    }
+
+    .sparkline-box {
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--color-well);
+      border: 1px solid var(--color-border-hairline);
+    }
+
+    /* Mobile Shell Mast + Bottom Dock */
+    .mobile-mast {
+      height: 56px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--color-border-hairline);
+      background: var(--color-dock-bg);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+
+    .mast-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mast-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mobile-scroll-body {
+      flex: 1;
+      padding: 18px 16px 88px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .mobile-frame .ledger-greeting {
+      font-size: 30px;
+      margin-bottom: 16px;
+    }
+
+    .mobile-frame .hero-strip {
+      grid-template-columns: 1fr;
+      margin-bottom: 22px;
+    }
+
+    .mobile-frame .hero-cell {
+      padding: 14px 0;
+    }
+
+    .mobile-frame .hero-cell + .hero-cell {
+      padding-left: 0;
+      border-left: 0;
+      border-top: 1px solid var(--color-border-hairline);
+    }
+
+    .mobile-frame .ledger-grid {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    .mobile-frame .inline-fields-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .mobile-frame .right-rail {
+      border-left: 0;
+      padding-left: 0;
+      border-top: 1px solid var(--color-border-hairline);
+      padding-top: 22px;
+    }
+
+    .mobile-dock {
+      position: sticky;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--color-dock-bg);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--color-border-hairline);
+      padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 4px;
+      z-index: 6;
+    }
+
+    .dock-item {
+      min-height: 44px;
+      border-radius: 10px;
+      border: 0;
+      background: transparent;
+      color: var(--color-text-muted);
+      font-size: 10px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      position: relative;
+    }
+
+    .dock-item[aria-current="page"] {
+      color: var(--color-lime);
+    }
+
+    .dock-item[aria-current="page"]::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      width: 20px;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--color-lime);
+    }
+
+    /* =====================================================================
+       STATES 4 & 5: SIGN-IN — LOCKED CONCEPT A (Borderless Stage + Dither)
+       ===================================================================== */
+    .signin-stage {
+      position: relative;
+      min-height: 820px;
+      background: var(--color-bg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: 28px 32px;
+    }
+
+    .mobile-frame .signin-stage {
+      min-height: 844px;
+      padding: 20px 20px 32px;
+    }
+
+    .dither-canvas-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.72;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .auth-dither-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background: radial-gradient(
+        ellipse 60% 56% at 50% 50%,
+        var(--color-scrim-center) 0%,
+        var(--color-scrim-mid) 56%,
+        transparent 100%
+      );
+    }
+
+    .signin-brand-anchor {
+      position: relative;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      align-self: flex-start;
+    }
+
+    .signin-center-slot {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 0;
+    }
+
+    /* Completely Borderless Form Column (Zero Card Box) */
+    .signin-column {
+      width: 100%;
+      max-width: 380px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .signin-heading {
+      margin: 0;
+      font-size: 36px;
+      line-height: 1.05;
+      color: var(--color-white);
+    }
+
+    .signin-subhead {
+      margin: 6px 0 0;
+      font-size: 14px;
+      color: var(--color-text-muted);
+      line-height: 1.45;
+    }
+
+    .auth-mode-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 4px;
+      border-radius: 10px;
+      background: var(--color-well);
+      border: 1px solid var(--color-border-hairline);
+      gap: 4px;
+    }
+
+    .auth-mode-btn {
+      min-height: 44px;
+      border-radius: 8px;
+      border: 0;
+      background: transparent;
+      color: var(--color-text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      transition: background-color var(--motion-state) ease, color var(--motion-state) ease;
+    }
+
+    .auth-mode-btn[aria-selected="true"] {
+      background: var(--color-surface);
+      color: var(--color-white);
+    }
+
+    .auth-form {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-group[hidden],
+    .forgot-btn[hidden] {
+      display: none;
+    }
+
+    .field-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--color-text);
+    }
+
+    .forgot-btn {
+      min-height: 44px;
+      padding: 0 4px;
+      margin: -11px 0;
+      border: 0;
+      background: transparent;
+      color: var(--color-lime);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .forgot-btn:hover {
+      color: var(--color-lime-hover);
+      text-decoration: underline;
+    }
+
+    .surface-well-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .surface-well-input {
+      width: 100%;
+      min-height: 44px;
+      border-radius: 10px;
+      border: 1px solid var(--color-border-hairline);
+      background: var(--color-well);
+      color: var(--color-white);
+      font-size: 14px;
+      font-family: inherit;
+      padding: 0 14px;
+      box-shadow: inset 0 1px 2px var(--color-inset-dark);
+      transition: border-color var(--motion-state) ease;
+    }
+
+    .surface-well-input.has-toggle {
+      padding-right: 48px;
+    }
+
+    .surface-well-input:focus {
+      outline: none;
+      border-color: var(--color-lime);
+      box-shadow: 0 0 0 2px var(--color-lime-tint);
+    }
+
+    .eye-toggle-btn {
+      position: absolute;
+      right: 2px;
+      width: 44px;
+      height: 44px;
+      border: 0;
+      background: transparent;
+      color: var(--color-text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+    }
+
+    .eye-toggle-btn:hover {
+      color: var(--color-white);
+    }
+
+    .signin-cta {
+      width: 100%;
+      min-height: 48px;
+      margin-top: 4px;
+      border-radius: 10px;
+      border: 0;
+      background: var(--color-lime);
+      color: var(--color-ink-dark);
+      font-size: 14px;
+      font-weight: 700;
+      transition: background-color var(--motion-state) ease;
+    }
+
+    .signin-cta:hover {
+      background: var(--color-lime-hover);
+    }
+
+    /* Interactive Ask Coach Drawer inside Desktop Ledger */
+    .ask-drawer {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 360px;
+      scroll-margin-top: 84px;
+      background: var(--color-card);
+      border-left: 1px solid var(--color-border-strong);
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+      gap: 16px;
+      box-shadow: -20px 0 48px var(--color-shadow-modal);
+      transform: translateX(0);
+      transition: transform var(--motion-state) var(--motion-ease);
+    }
+
+    .ask-drawer[hidden] {
+      display: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition-duration: 0.001ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Reusable AlphaWave BrandMark Template -->
+  <template id="alphawave-mark-tpl">
+    <svg viewBox="0 0 48 48" fill="none" width="100%" height="100%" aria-hidden="true">
+      <defs>
+        <linearGradient id="ath-bevel-grad" x1="24" y1="1" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="var(--color-lime)" stop-opacity="0.38" />
+          <stop offset="100%" stop-color="var(--color-border)" stop-opacity="0" />
+        </linearGradient>
+      </defs>
+      <rect x="1" y="1" width="46" height="46" rx="12" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="1.5" />
+      <rect x="1" y="1" width="46" height="46" rx="12" stroke="url(#ath-bevel-grad)" stroke-width="1.5" />
+      <path d="M25.6029 11.2749C23.2598 8.93179 19.4608 8.93179 17.1176 11.2749L8.63236 19.7602C6.28921 22.1034 6.28921 25.9024 8.63236 28.2455L17.1176 36.7308C19.4608 39.0739 23.2598 39.0739 25.6029 36.7308L29.6516 32.6821C26.2812 31.3818 23.8901 28.1113 23.8901 24.2823C23.8901 20.3007 26.4755 16.9231 30.0591 15.7366C29.9891 15.6629 29.9179 15.5899 29.8456 15.5176L25.6029 11.2749Z" fill="var(--color-lime)" />
+      <path d="M29.6523 32.6848C30.6571 33.0724 31.7489 33.2849 32.8904 33.2849C37.8609 33.2849 41.8904 29.2555 41.8904 24.2849C41.8904 19.3143 37.8609 15.2849 32.8904 15.2849C31.9015 15.2849 30.9499 15.4444 30.0599 15.739C34.5316 20.4401 34.4605 27.8767 29.8464 32.4907L29.6523 32.6848Z" fill="var(--color-emerald)" opacity="0.78" />
+    </svg>
+  </template>
+
+  <!-- Sticky Top State Switcher -->
+  <header class="preview-toolbar" id="previewToolbar">
+    <div class="toolbar-title">
+      <span class="js-brand-mark" style="width: 30px; height: 30px; display: inline-flex;"></span>
+      <span class="wordmark-text" style="font-size: 20px;">AthlonIQ</span>
+      <span class="toolbar-badge">UI-10A Spec Preview</span>
+    </div>
+    <nav class="switcher-tabs" role="tablist" aria-label="Preview view switcher">
+      <button class="switcher-tab" role="tab" data-target="all" aria-selected="true">All 5 States</button>
+      <button class="switcher-tab" role="tab" data-target="spine" aria-selected="false">1. Spine (64px &amp; Overlay)</button>
+      <button class="switcher-tab" role="tab" data-target="today-desktop" aria-selected="false">2. Today — Desktop (1440)</button>
+      <button class="switcher-tab" role="tab" data-target="today-mobile" aria-selected="false">3. Today — Mobile (390)</button>
+      <button class="switcher-tab" role="tab" data-target="signin-desktop" aria-selected="false">4. Sign-In — Desktop (1440)</button>
+      <button class="switcher-tab" role="tab" data-target="signin-mobile" aria-selected="false">5. Sign-In — Mobile (390)</button>
+    </nav>
+  </header>
+
+  <main class="preview-workspace" id="previewWorkspace">
+    <!-- 1. SPINE — COLLAPSED (64px) & HOVER-EXPANDED OVERLAY -->
+    <section class="state-section" data-state="spine">
+      <div class="state-caption">
+        <h2 class="font-display">1. The Spine — Collapsed (64px) &amp; Hover-Expanded Overlay</h2>
+        <p>5 centered icons, gliding lime indicator bar, carbon hover/focus overlay labels, subtle vertical AthlonIQ lane mark, Ask drawer + Avatar account menu.</p>
+      </div>
+      <div class="desktop-frame track-canvas" style="min-height: 620px;">
+        <svg class="track-arcs-svg" viewBox="0 0 1440 620" fill="none" aria-hidden="true">
+          <path d="M1080 -80 C 1280 120, 1280 480, 1060 700" stroke="currentColor" stroke-width="1.2" />
+          <path d="M1140 -80 C 1340 120, 1340 480, 1120 700" stroke="currentColor" stroke-width="1.2" />
+          <path d="M1200 -80 C 1400 120, 1400 480, 1180 700" stroke="currentColor" stroke-width="1.2" />
+        </svg>
+
+        <div class="spine-showcase">
+          <!-- Collapsed Interactive Spine -->
+          <div class="spine-card-demo">
+            <aside class="spine-rail" aria-label="Collapsed Spine interactive preview">
+              <button type="button" class="spine-brand-btn spine-crest-intro" aria-label="AthlonIQ Today">
+                <span class="js-brand-mark" style="width: 36px; height: 36px; display: inline-flex;"></span>
+              </button>
+
+              <nav class="spine-nav-group js-spine-nav" aria-label="Primary navigation">
+                <span class="spine-indicator js-spine-indicator" aria-hidden="true"></span>
+                <button type="button" class="spine-nav-btn" data-idx="0" aria-current="page" aria-label="Today">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+                  <span class="spine-tooltip">Today</span>
+                </button>
+                <button type="button" class="spine-nav-btn" data-idx="1" aria-label="Fuel">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+                  <span class="spine-tooltip">Fuel</span>
+                </button>
+                <button type="button" class="spine-nav-btn" data-idx="2" aria-label="Train">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.4 14.4 9.6-9.6"/><path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z"/><path d="m21.5 21.5-1.4-1.4"/><path d="M3.9 3.9 2.5 2.5"/><path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z"/></svg>
+                  <span class="spine-tooltip">Train</span>
+                </button>
+                <button type="button" class="spine-nav-btn" data-idx="3" aria-label="Recover">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                  <span class="spine-tooltip">Recover</span>
+                </button>
+                <button type="button" class="spine-nav-btn" data-idx="4" aria-label="Progress">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+                  <span class="spine-tooltip">Progress</span>
+                </button>
+              </nav>
+
+              <span class="spine-lane-mark" aria-hidden="true">AthlonIQ</span>
+
+              <div class="spine-footer-group">
+                <button type="button" class="spine-ask-btn" aria-label="Ask performance coach">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+                  <span>Ask</span>
+                </button>
+                <button type="button" class="avatar-btn" aria-label="Account menu for Danny">DM</button>
+              </div>
+            </aside>
+
+            <div class="overlay-callout">
+              <div class="spec-note-list">
+                <div class="spec-note">
+                  <strong>Interactive Spine (Try clicking / hovering icons)</strong>
+                  <span>Active lime indicator slides strictly via <code>transform: translateY()</code>. Zero layout push on hover/focus labels.</span>
+                </div>
+                <div class="spec-note">
+                  <strong>Unified 5-Destination Nav</strong>
+                  <span>Today · Fuel · Train (Workouts + Activities hub) · Recover · Progress.</span>
+                </div>
+                <div class="spec-note">
+                  <strong>Permanent Chrome Removals</strong>
+                  <span>No "Cloud synced" pill, no "Coach ONLINE", no readiness mini-widget, no exposed email in rail.</span>
+                </div>
+              </div>
+              <div class="spec-note">
+                <strong>Quiet Sync Rule</strong>
+                <span>Healthy sync stays invisible. Indicator renders strictly on offline, pending sync, or error.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hover-Expanded Overlay + Account Popover State -->
+          <div class="spine-card-demo">
+            <aside class="spine-rail" aria-label="Hover-expanded overlay state">
+              <button type="button" class="spine-brand-btn" aria-label="AthlonIQ Today">
+                <span class="js-brand-mark" style="width: 36px; height: 36px; display: inline-flex;"></span>
+              </button>
+
+              <nav class="spine-nav-group" aria-label="Primary navigation expanded state">
+                <span class="spine-indicator" style="transform: translateY(104px);" aria-hidden="true"></span>
+                <button type="button" class="spine-nav-btn" aria-label="Today">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+                </button>
+                <button type="button" class="spine-nav-btn" aria-label="Fuel">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+                </button>
+                <button type="button" class="spine-nav-btn force-tooltip" aria-current="page" aria-label="Train">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.4 14.4 9.6-9.6"/><path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z"/><path d="m21.5 21.5-1.4-1.4"/><path d="M3.9 3.9 2.5 2.5"/><path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z"/></svg>
+                  <span class="spine-tooltip">Train · Strength &amp; Sports</span>
+                </button>
+                <button type="button" class="spine-nav-btn" aria-label="Recover">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                </button>
+                <button type="button" class="spine-nav-btn" aria-label="Progress">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+                </button>
+              </nav>
+
+              <span class="spine-lane-mark" aria-hidden="true">AthlonIQ</span>
+
+              <div class="spine-footer-group">
+                <button type="button" class="spine-ask-btn" aria-label="Ask performance coach">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+                  <span>Ask</span>
+                </button>
+                <button type="button" class="avatar-btn" aria-label="Account menu open">DM</button>
+              </div>
+            </aside>
+
+            <div class="overlay-callout" style="justify-content: flex-end;">
+              <div class="account-popover-sample" role="menu" aria-label="Athlete account menu preview">
+                <div class="pop-name">Danny Mercer</div>
+                <div class="pop-email">danny@athloniq.app</div>
+                <button type="button" class="pop-action" role="menuitem">
+                  <span>Profile &amp; Setup</span>
+                  <span style="color: var(--color-text-muted);">-&gt;</span>
+                </button>
+                <button type="button" class="pop-action" role="menuitem">
+                  <span>Full Coach History (/coach)</span>
+                  <span style="color: var(--color-text-muted);">-&gt;</span>
+                </button>
+                <button type="button" class="pop-action" role="menuitem" style="color: var(--color-text-muted);">
+                  <span>Sign out</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. TODAY — DESKTOP (1440px) -->
+    <section class="state-section" data-state="today-desktop">
+      <div class="state-caption">
+        <h2 class="font-display">2. Today — Desktop (1440px) Run-of-the-Day Ledger</h2>
+        <p>Spine + Hero Strip (Readiness / Fuel / Up next) + chronological Vertical Timeline (single raised surface for active step) + hairline Right Rail.</p>
+      </div>
+      <div class="desktop-frame track-canvas">
+        <svg class="track-arcs-svg" viewBox="0 0 1440 820" fill="none" aria-hidden="true">
+          <path d="M1020 -90 C 1340 160, 1340 640, 1000 910" stroke="currentColor" stroke-width="1.25" />
+          <path d="M1085 -90 C 1405 160, 1405 640, 1065 910" stroke="currentColor" stroke-width="1.25" />
+          <path d="M1150 -90 C 1470 160, 1470 640, 1130 910" stroke="currentColor" stroke-width="1.25" />
+          <path d="M1215 -90 C 1535 160, 1535 640, 1195 910" stroke="currentColor" stroke-width="1.25" />
+        </svg>
+
+        <div class="app-shell-desktop">
+          <!-- Anchored 64px Spine -->
+          <aside class="spine-rail anchored" aria-label="Desktop primary navigation">
+            <button type="button" class="spine-brand-btn" aria-label="AthlonIQ Today">
+              <span class="js-brand-mark" style="width: 36px; height: 36px; display: inline-flex;"></span>
+            </button>
+
+            <nav class="spine-nav-group js-spine-nav" aria-label="Primary routes">
+              <span class="spine-indicator js-spine-indicator" aria-hidden="true"></span>
+              <button type="button" class="spine-nav-btn" data-idx="0" aria-current="page" aria-label="Today">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+                <span class="spine-tooltip">Today</span>
+              </button>
+              <button type="button" class="spine-nav-btn" data-idx="1" aria-label="Fuel">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+                <span class="spine-tooltip">Fuel</span>
+              </button>
+              <button type="button" class="spine-nav-btn" data-idx="2" aria-label="Train">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.4 14.4 9.6-9.6"/><path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z"/><path d="m21.5 21.5-1.4-1.4"/><path d="M3.9 3.9 2.5 2.5"/><path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z"/></svg>
+                <span class="spine-tooltip">Train</span>
+              </button>
+              <button type="button" class="spine-nav-btn" data-idx="3" aria-label="Recover">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                <span class="spine-tooltip">Recover</span>
+              </button>
+              <button type="button" class="spine-nav-btn" data-idx="4" aria-label="Progress">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+                <span class="spine-tooltip">Progress</span>
+              </button>
+            </nav>
+
+            <span class="spine-lane-mark" aria-hidden="true">AthlonIQ</span>
+
+            <div class="spine-footer-group">
+              <button type="button" class="spine-ask-btn js-ask-trigger" aria-label="Ask AI Coach">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+                <span>Ask</span>
+              </button>
+              <button type="button" class="avatar-btn" aria-label="Account menu for Danny">DM</button>
+            </div>
+          </aside>
+
+          <!-- Main Run-of-the-Day Ledger -->
+          <div class="ledger-main">
+            <p class="ledger-date">Sunday, Nov 29</p>
+            <h1 class="ledger-greeting font-display">Good afternoon, Danny</h1>
+
+            <!-- Hero Strip -->
+            <section class="hero-strip" aria-label="Daily telemetry summary">
+              <div class="hero-cell">
+                <div class="hero-cell-head">
+                  <span>Readiness</span>
+                </div>
+                <div class="hero-kpi-row">
+                  <span class="hero-kpi-big font-display tabular-nums">—</span>
+                  <button type="button" class="hero-link">Check in -&gt;</button>
+                </div>
+              </div>
+
+              <div class="hero-cell">
+                <div class="hero-cell-head">
+                  <span>Fuel</span>
+                  <button type="button" class="prov-dot-btn" title="Calculated calorie and protein target" aria-label="Target provenance: Calculated estimate">
+                    <span class="prov-dot" aria-hidden="true"></span>
+                    <span>Target estimate</span>
+                  </button>
+                </div>
+                <div class="fuel-numbers tabular-nums">
+                  0 / 2,622 kcal <span class="muted">&middot; 0 / 110 g</span>
+                </div>
+                <div class="fuel-bar-track" aria-hidden="true">
+                  <div class="fuel-bar-energy"></div>
+                  <div class="fuel-bar-protein-tick"></div>
+                </div>
+              </div>
+
+              <div class="hero-cell">
+                <div class="hero-cell-head">
+                  <span>Up next</span>
+                </div>
+                <div class="hero-next-title">Next: Check-in</div>
+                <div class="hero-next-sub">Morning baseline followed by Upper A</div>
+              </div>
+            </section>
+
+            <!-- Timeline + Right Rail -->
+            <div class="ledger-grid">
+              <!-- Vertical Daily Timeline -->
+              <div class="timeline-column">
+                <h2 class="timeline-section-label">Today's ledger</h2>
+
+                <div class="timeline-list">
+                  <!-- Checkpoint 1: Active / First Unfinished -->
+                  <div class="timeline-step">
+                    <span class="timeline-node active" aria-hidden="true"></span>
+                    <div class="checkpoint-active-surface">
+                      <div class="checkpoint-active-header">
+                        <div>
+                          <h3 class="checkpoint-title">Morning check-in</h3>
+                          <p class="checkpoint-sub">Log sleep and soreness to unlock today's readiness guidance.</p>
+                        </div>
+                        <button type="button" class="primary-cta-btn">Save check-in</button>
+                      </div>
+                      <div class="inline-fields-grid">
+                        <div class="mini-field">
+                          <label for="d-sleep">Sleep (hrs)</label>
+                          <input id="d-sleep" name="sleepHours" type="number" step="0.5" placeholder="Not set" class="mini-well-input tabular-nums" />
+                        </div>
+                        <div class="mini-field">
+                          <label for="d-quality">Quality (1-5)</label>
+                          <select id="d-quality" name="sleepQuality" class="mini-well-input">
+                            <option value="">Select</option>
+                            <option value="5">5 - Deep</option>
+                            <option value="4">4 - Good</option>
+                            <option value="3">3 - Fair</option>
+                          </select>
+                        </div>
+                        <div class="mini-field">
+                          <label for="d-sore">Soreness (1-5)</label>
+                          <select id="d-sore" name="soreness" class="mini-well-input">
+                            <option value="">Select</option>
+                            <option value="1">1 - Fresh</option>
+                            <option value="2">2 - Mild</option>
+                            <option value="3">3 - Moderate</option>
+                          </select>
+                        </div>
+                        <div class="mini-field">
+                          <label for="d-fatigue">Fatigue (1-5)</label>
+                          <select id="d-fatigue" name="fatigue" class="mini-well-input">
+                            <option value="">Select</option>
+                            <option value="1">1 - Low</option>
+                            <option value="2">2 - Normal</option>
+                            <option value="3">3 - High</option>
+                          </select>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Checkpoint 2: Meals -->
+                  <div class="timeline-step checkpoint-step">
+                    <span class="timeline-node pending" aria-hidden="true"></span>
+                    <div class="checkpoint-flat">
+                      <div>
+                        <h3 class="checkpoint-title">Breakfast &middot; Lunch &middot; Dinner &middot; Snacks</h3>
+                        <p class="checkpoint-sub tabular-nums">No meals logged yet &middot; Photo AI scan waits for your confirmation</p>
+                      </div>
+                      <button type="button" class="ghost-action-btn">+ Log meal</button>
+                    </div>
+                  </div>
+
+                  <!-- Checkpoint 3: Training -->
+                  <div class="timeline-step checkpoint-step">
+                    <span class="timeline-node pending" aria-hidden="true"></span>
+                    <div class="checkpoint-flat">
+                      <div>
+                        <h3 class="checkpoint-title">Training &middot; Gym — Upper A</h3>
+                        <p class="checkpoint-sub">Planned strength session &middot; Or log badminton / run</p>
+                      </div>
+                      <button type="button" class="ghost-action-btn">Start session -&gt;</button>
+                    </div>
+                  </div>
+
+                  <!-- Checkpoint 4: Weigh-in (Completed sample) -->
+                  <div class="timeline-step checkpoint-step">
+                    <span class="timeline-node done" aria-hidden="true">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                    </span>
+                    <div class="checkpoint-flat">
+                      <div>
+                        <h3 class="checkpoint-title">Weigh-in (optional)</h3>
+                        <p class="checkpoint-sub tabular-nums">70.8 kg logged at 07:40 AM</p>
+                      </div>
+                      <button type="button" class="ghost-action-btn">Edit</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Rail: Weekly Adherence & Rolling Weight -->
+              <aside class="right-rail" aria-label="Weekly context">
+                <section class="rail-section">
+                  <div class="rail-head">
+                    <h2 class="rail-title">This week</h2>
+                    <span class="rail-meta tabular-nums">3 / 4 sessions</span>
+                  </div>
+                  <div class="adherence-row" role="group" aria-label="7-day training adherence">
+                    <button type="button" class="day-pill logged" aria-label="Mon: 1 session"><span>M</span><span class="day-dot" aria-hidden="true"></span></button>
+                    <button type="button" class="day-pill" aria-label="Tue: rest"><span>T</span></button>
+                    <button type="button" class="day-pill logged" aria-label="Wed: 1 session"><span>W</span><span class="day-dot" aria-hidden="true"></span></button>
+                    <button type="button" class="day-pill" aria-label="Thu: rest"><span>T</span></button>
+                    <button type="button" class="day-pill logged" aria-label="Fri: 1 session"><span>F</span><span class="day-dot" aria-hidden="true"></span></button>
+                    <button type="button" class="day-pill" aria-label="Sat: rest"><span>S</span></button>
+                    <button type="button" class="day-pill today" aria-label="Sun (Today): planned"><span>S</span><span class="day-dot" aria-hidden="true"></span></button>
+                  </div>
+                </section>
+
+                <section class="rail-section">
+                  <div class="rail-head">
+                    <h2 class="rail-title">Weight trend</h2>
+                    <div style="display: flex; align-items: center; gap: 4px;">
+                      <span class="rail-meta tabular-nums">+0.28 kg (7d)</span>
+                      <button type="button" class="prov-dot-btn" title="Calculated 7-day rolling mean" aria-label="Weight delta is a calculated estimate">
+                        <span class="prov-dot calculated" aria-hidden="true"></span>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="sparkline-box">
+                    <svg viewBox="0 0 260 72" width="100%" height="72" fill="none" role="img" aria-label="7-day rolling weight trend sparkline from 70.0 to 70.8 kg">
+                      <line x1="8" y1="56" x2="252" y2="56" stroke="var(--color-border-hairline)" stroke-dasharray="3 3" />
+                      <line x1="8" y1="20" x2="252" y2="20" stroke="var(--color-border-hairline)" stroke-dasharray="3 3" />
+                      <path d="M12 52 L60 44 L108 46 L156 36 L204 28 L248 22" stroke="var(--color-text-muted)" stroke-width="1.5" stroke-linecap="round" />
+                      <path d="M12 52 L60 48 L108 47 L156 42 L204 35 L248 29" stroke="var(--color-lime)" stroke-width="2.2" stroke-dasharray="5 3" stroke-linecap="round" />
+                      <circle cx="248" cy="22" r="3.2" fill="var(--color-white)" />
+                    </svg>
+                  </div>
+                </section>
+
+                <section class="rail-section">
+                  <div class="rail-head" style="margin-bottom: 4px;">
+                    <h2 class="rail-title">Multi-sport load</h2>
+                    <span class="rail-meta">No recent strain alert</span>
+                  </div>
+                  <p style="margin: 0; font-size: 12px; color: var(--color-text-muted); line-height: 1.5;" class="tabular-nums">
+                    3 lifting sessions &middot; 45 min badminton &middot; 5.5 km run over 7 days.
+                  </p>
+                </section>
+              </aside>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ask Coach Side Drawer -->
+        <aside class="ask-drawer" id="askDrawer" hidden aria-label="Ask AI Coach drawer">
+          <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--color-border-hairline); padding-bottom: 12px;">
+            <div>
+              <h3 class="font-display" style="margin: 0; font-size: 20px; color: var(--color-white);">Ask Coach</h3>
+              <p style="margin: 2px 0 0; font-size: 12px; color: var(--color-text-muted);">Contextual guidance grounded in your logged data</p>
+            </div>
+            <button type="button" class="ghost-action-btn js-ask-close" aria-label="Close Ask drawer">Close</button>
+          </div>
+          <div style="flex: 1; font-size: 13px; color: var(--color-text-muted); line-height: 1.5;">
+            Ask about today's Upper A load targets, pre-training carbs, or fatigue pacing. Full conversation history lives on <code>/coach</code>.
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <input type="text" placeholder="Ask about today's session..." class="surface-well-input" aria-label="Ask coach prompt" />
+            <button type="button" class="primary-cta-btn">Send</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 3. TODAY — MOBILE (390px) -->
+    <section class="state-section" data-state="today-mobile">
+      <div class="state-caption">
+        <h2 class="font-display">3. Today — Mobile (390&times;844) Ledger &amp; 5-Icon Bottom Dock</h2>
+        <p>Slim 56px mast (AlphaWave + AthlonIQ | Ask | Avatar), vertical ledger, right-rail stacked cleanly below, fixed 5-icon bottom dock.</p>
+      </div>
+      <div class="mobile-frame track-canvas">
+        <svg class="track-arcs-svg" viewBox="0 0 390 844" fill="none" aria-hidden="true">
+          <path d="M270 -40 C 370 140, 370 420, 260 660" stroke="currentColor" stroke-width="1" />
+          <path d="M310 -40 C 410 140, 410 420, 300 660" stroke="currentColor" stroke-width="1" />
+        </svg>
+
+        <header class="mobile-mast">
+          <div class="mast-brand">
+            <span class="js-brand-mark" style="width: 30px; height: 30px; display: inline-flex;"></span>
+            <span class="wordmark-text" style="font-size: 20px;">AthlonIQ</span>
+          </div>
+          <div class="mast-actions">
+            <button type="button" class="spine-nav-btn" aria-label="Ask AI Coach" style="border: 1px solid var(--color-border-hairline); background: var(--color-surface);">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+            </button>
+            <button type="button" class="avatar-btn" aria-label="Account menu for Danny">DM</button>
+          </div>
+        </header>
+
+        <div class="mobile-scroll-body">
+          <p class="ledger-date">Sunday, Nov 29</p>
+          <h1 class="ledger-greeting font-display">Good afternoon, Danny</h1>
+
+          <section class="hero-strip" aria-label="Daily telemetry summary mobile">
+            <div class="hero-cell">
+              <div class="hero-cell-head"><span>Readiness</span></div>
+              <div class="hero-kpi-row">
+                <span class="hero-kpi-big font-display tabular-nums">—</span>
+                <button type="button" class="hero-link">Check in -&gt;</button>
+              </div>
+            </div>
+
+            <div class="hero-cell">
+              <div class="hero-cell-head">
+                <span>Fuel</span>
+                <span class="prov-dot" aria-hidden="true"></span>
+              </div>
+              <div class="fuel-numbers tabular-nums">
+                0 / 2,622 kcal <span class="muted">&middot; 0 / 110 g</span>
+              </div>
+              <div class="fuel-bar-track" aria-hidden="true"></div>
+            </div>
+
+            <div class="hero-cell">
+              <div class="hero-cell-head"><span>Up next</span></div>
+              <div class="hero-next-title">Next: Check-in</div>
+            </div>
+          </section>
+
+          <div class="ledger-grid">
+            <div class="timeline-column">
+              <h2 class="timeline-section-label">Today's ledger</h2>
+              <div class="timeline-list">
+                <div class="timeline-step">
+                  <span class="timeline-node active" aria-hidden="true"></span>
+                  <div class="checkpoint-active-surface">
+                    <div class="checkpoint-active-header">
+                      <div>
+                        <h3 class="checkpoint-title">Morning check-in</h3>
+                        <p class="checkpoint-sub">Log sleep and soreness</p>
+                      </div>
+                    </div>
+                    <div class="inline-fields-grid">
+                      <div class="mini-field">
+                        <label for="m-sleep">Sleep (hrs)</label>
+                        <input id="m-sleep" name="sleepHours" type="number" placeholder="Not set" class="mini-well-input tabular-nums" />
+                      </div>
+                      <div class="mini-field">
+                        <label for="m-quality">Quality (1-5)</label>
+                        <select id="m-quality" name="sleepQuality" class="mini-well-input">
+                          <option value="">Select</option>
+                          <option value="5">5</option>
+                        </select>
+                      </div>
+                    </div>
+                    <button type="button" class="primary-cta-btn" style="width: 100%;">Save check-in</button>
+                  </div>
+                </div>
+
+                <div class="timeline-step checkpoint-step">
+                  <span class="timeline-node pending" aria-hidden="true"></span>
+                  <div class="checkpoint-flat">
+                    <div>
+                      <h3 class="checkpoint-title">Meals</h3>
+                      <p class="checkpoint-sub">0 logged today</p>
+                    </div>
+                    <button type="button" class="ghost-action-btn">+ Log</button>
+                  </div>
+                </div>
+
+                <div class="timeline-step checkpoint-step">
+                  <span class="timeline-node pending" aria-hidden="true"></span>
+                  <div class="checkpoint-flat">
+                    <div>
+                      <h3 class="checkpoint-title">Gym &middot; Upper A</h3>
+                      <p class="checkpoint-sub">Planned session</p>
+                    </div>
+                    <button type="button" class="ghost-action-btn">Start -&gt;</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <aside class="right-rail" aria-label="Weekly context mobile">
+              <section class="rail-section">
+                <div class="rail-head">
+                  <h2 class="rail-title">This week</h2>
+                  <span class="rail-meta tabular-nums">3 / 4 sessions</span>
+                </div>
+                <div class="adherence-row">
+                  <button type="button" class="day-pill logged"><span>M</span><span class="day-dot" aria-hidden="true"></span></button>
+                  <button type="button" class="day-pill"><span>T</span></button>
+                  <button type="button" class="day-pill logged"><span>W</span><span class="day-dot" aria-hidden="true"></span></button>
+                  <button type="button" class="day-pill"><span>T</span></button>
+                  <button type="button" class="day-pill logged"><span>F</span><span class="day-dot" aria-hidden="true"></span></button>
+                  <button type="button" class="day-pill"><span>S</span></button>
+                  <button type="button" class="day-pill today"><span>S</span><span class="day-dot" aria-hidden="true"></span></button>
+                </div>
+              </section>
+            </aside>
+          </div>
+        </div>
+
+        <nav class="mobile-dock" aria-label="Mobile primary navigation">
+          <button type="button" class="dock-item" aria-current="page">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+            <span>Today</span>
+          </button>
+          <button type="button" class="dock-item">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+            <span>Fuel</span>
+          </button>
+          <button type="button" class="dock-item">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.4 14.4 9.6-9.6"/><path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z"/><path d="m21.5 21.5-1.4-1.4"/><path d="M3.9 3.9 2.5 2.5"/><path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z"/></svg>
+            <span>Train</span>
+          </button>
+          <button type="button" class="dock-item">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            <span>Recover</span>
+          </button>
+          <button type="button" class="dock-item">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+            <span>Progress</span>
+          </button>
+        </nav>
+      </div>
+    </section>
+
+    <!-- 4. SIGN-IN — DESKTOP (1440px, Concept A) -->
+    <section class="state-section" data-state="signin-desktop">
+      <div class="state-caption">
+        <h2 class="font-display">4. Sign-In — Desktop (1440px) Locked Concept A</h2>
+        <p>Borderless Nocturnal Stage + ordered 8x8 Bayer Dither + center radial carbon scrim + top-left AlphaWave AthlonIQ anchor.</p>
+      </div>
+      <div class="desktop-frame">
+        <div class="signin-stage">
+          <canvas class="dither-canvas-layer js-bayer-dither" aria-hidden="true"></canvas>
+          <div class="auth-dither-vignette" aria-hidden="true"></div>
+
+          <div class="signin-brand-anchor">
+            <span class="js-brand-mark" style="width: 36px; height: 36px; display: inline-flex;"></span>
+            <span class="wordmark-text" style="font-size: 24px;">AthlonIQ</span>
+          </div>
+
+          <div class="signin-center-slot">
+            <div class="signin-column js-auth-panel">
+              <div>
+                <h1 class="signin-heading font-display js-auth-title">Welcome back</h1>
+                <p class="signin-subhead">Train with precision. Recover with clarity.</p>
+              </div>
+
+              <div class="auth-mode-toggle" role="tablist" aria-label="Authentication mode">
+                <button type="button" class="auth-mode-btn js-auth-mode" data-mode="signin" role="tab" aria-selected="true">Sign in</button>
+                <button type="button" class="auth-mode-btn js-auth-mode" data-mode="signup" role="tab" aria-selected="false">Create account</button>
+              </div>
+
+              <form class="auth-form" onsubmit="event.preventDefault();">
+                <div class="field-group js-signup-only" hidden>
+                  <label class="field-label" for="sd-name">Athlete name</label>
+                  <input id="sd-name" name="fullName" type="text" autocomplete="name" placeholder="Alex Mercer" class="surface-well-input" />
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="sd-email">Email</label>
+                  <input id="sd-email" name="email" type="email" autocomplete="email" placeholder="athlete@domain.com" class="surface-well-input tabular-nums" />
+                </div>
+
+                <div class="field-group">
+                  <div class="field-label-row">
+                    <label class="field-label" for="sd-password">Password</label>
+                    <button type="button" class="forgot-btn js-forgot-btn">Forgot password?</button>
+                  </div>
+                  <div class="surface-well-input-wrap">
+                    <input id="sd-password" name="password" type="password" autocomplete="current-password" value="••••••••••••" class="surface-well-input has-toggle js-pw-input" />
+                    <button type="button" class="eye-toggle-btn js-pw-toggle" aria-label="Show password" aria-pressed="false">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                  </div>
+                </div>
+
+                <button type="submit" class="signin-cta js-auth-cta">Sign in</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. SIGN-IN — MOBILE (390px, Concept A) -->
+    <section class="state-section" data-state="signin-mobile">
+      <div class="state-caption">
+        <h2 class="font-display">5. Sign-In — Mobile (390&times;844) Concept A</h2>
+        <p>Borderless nocturnal stage at 390px with compact top-left AlphaWave AthlonIQ anchor and zero horizontal overflow.</p>
+      </div>
+      <div class="mobile-frame">
+        <div class="signin-stage">
+          <canvas class="dither-canvas-layer js-bayer-dither" aria-hidden="true"></canvas>
+          <div class="auth-dither-vignette" aria-hidden="true"></div>
+
+          <div class="signin-brand-anchor">
+            <span class="js-brand-mark" style="width: 32px; height: 32px; display: inline-flex;"></span>
+            <span class="wordmark-text" style="font-size: 22px;">AthlonIQ</span>
+          </div>
+
+          <div class="signin-center-slot">
+            <div class="signin-column js-auth-panel">
+              <div>
+                <h1 class="signin-heading font-display js-auth-title">Welcome back</h1>
+                <p class="signin-subhead">Train with precision. Recover with clarity.</p>
+              </div>
+
+              <div class="auth-mode-toggle" role="tablist" aria-label="Authentication mode mobile">
+                <button type="button" class="auth-mode-btn js-auth-mode" data-mode="signin" role="tab" aria-selected="true">Sign in</button>
+                <button type="button" class="auth-mode-btn js-auth-mode" data-mode="signup" role="tab" aria-selected="false">Create account</button>
+              </div>
+
+              <form class="auth-form" onsubmit="event.preventDefault();">
+                <div class="field-group js-signup-only" hidden>
+                  <label class="field-label" for="sm-name">Athlete name</label>
+                  <input id="sm-name" name="fullName" type="text" autocomplete="name" placeholder="Alex Mercer" class="surface-well-input" />
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="sm-email">Email</label>
+                  <input id="sm-email" name="email" type="email" autocomplete="email" placeholder="athlete@domain.com" class="surface-well-input tabular-nums" />
+                </div>
+
+                <div class="field-group">
+                  <div class="field-label-row">
+                    <label class="field-label" for="sm-password">Password</label>
+                    <button type="button" class="forgot-btn js-forgot-btn">Forgot password?</button>
+                  </div>
+                  <div class="surface-well-input-wrap">
+                    <input id="sm-password" name="password" type="password" autocomplete="current-password" value="••••••••••••" class="surface-well-input has-toggle js-pw-input" />
+                    <button type="button" class="eye-toggle-btn js-pw-toggle" aria-label="Show password" aria-pressed="false">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                  </div>
+                </div>
+
+                <button type="submit" class="signin-cta js-auth-cta">Sign in</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      // 1. Mount identical AlphaWave BrandMark across every slot
+      var tpl = document.getElementById("alphawave-mark-tpl");
+      var uidCounter = 0;
+      document.querySelectorAll(".js-brand-mark").forEach(function (host) {
+        var clone = tpl.content.cloneNode(true);
+        var grad = clone.querySelector("linearGradient");
+        var rectGrad = clone.querySelectorAll("rect")[1];
+        var gradId = "ath-bevel-" + (++uidCounter);
+        if (grad && rectGrad) {
+          grad.setAttribute("id", gradId);
+          rectGrad.setAttribute("stroke", "url(#" + gradId + ")");
+        }
+        host.appendChild(clone);
+      });
+
+      // 2. View Switcher + Query Params (?view=..., ?chromeless=1)
+      var params = new URLSearchParams(window.location.search);
+      var initialView = params.get("view") || "all";
+      var isChromeless = params.get("chromeless") === "1";
+
+      var toolbar = document.getElementById("previewToolbar");
+      var workspace = document.getElementById("previewWorkspace");
+      if (isChromeless) {
+        toolbar.hidden = true;
+        workspace.classList.add("chromeless");
+      }
+
+      var tabs = document.querySelectorAll(".switcher-tab");
+      var sections = document.querySelectorAll(".state-section");
+
+      function selectView(target) {
+        tabs.forEach(function (t) {
+          t.setAttribute("aria-selected", String(t.getAttribute("data-target") === target));
+        });
+        sections.forEach(function (sec) {
+          var key = sec.getAttribute("data-state");
+          sec.hidden = target !== "all" && key !== target;
+        });
+        if (typeof canvases !== "undefined" && typeof renderBayerCanvas === "function") {
+          canvases.forEach(function (c) {
+            if (!c.closest("[hidden]")) renderBayerCanvas(c, phase);
+          });
+        }
+      }
+
+      tabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          selectView(tab.getAttribute("data-target"));
+        });
+      });
+
+      // 3. Interactive Spine Indicator Glide
+      document.querySelectorAll(".js-spine-nav").forEach(function (nav) {
+        var indicator = nav.querySelector(".js-spine-indicator");
+        var buttons = nav.querySelectorAll(".spine-nav-btn");
+        buttons.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var idx = Number(btn.getAttribute("data-idx") || "0");
+            buttons.forEach(function (b) {
+              b.removeAttribute("aria-current");
+            });
+            btn.setAttribute("aria-current", "page");
+            if (indicator) {
+              indicator.style.transform = "translateY(" + (idx * 52) + "px)";
+            }
+          });
+        });
+      });
+
+      // 4. Ask Coach Drawer Toggle
+      var askDrawer = document.getElementById("askDrawer");
+      document.querySelectorAll(".js-ask-trigger").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          if (askDrawer) askDrawer.hidden = !askDrawer.hidden;
+        });
+      });
+      document.querySelectorAll(".js-ask-close").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          if (askDrawer) askDrawer.hidden = true;
+        });
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && askDrawer && !askDrawer.hidden) {
+          askDrawer.hidden = true;
+        }
+      });
+
+      // 5. Sign-In / Create Account Toggle + Password Eye Toggle
+      document.querySelectorAll(".js-auth-panel").forEach(function (panel) {
+        var modeBtns = panel.querySelectorAll(".js-auth-mode");
+        var signupOnly = panel.querySelector(".js-signup-only");
+        var forgotBtn = panel.querySelector(".js-forgot-btn");
+        var pwInput = panel.querySelector(".js-pw-input");
+        var title = panel.querySelector(".js-auth-title");
+        var cta = panel.querySelector(".js-auth-cta");
+        modeBtns.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var isSignup = btn.getAttribute("data-mode") === "signup";
+            modeBtns.forEach(function (b) {
+              b.setAttribute("aria-selected", String(b === btn));
+            });
+            if (signupOnly) signupOnly.hidden = !isSignup;
+            if (forgotBtn) forgotBtn.hidden = isSignup;
+            if (pwInput) pwInput.setAttribute("autocomplete", isSignup ? "new-password" : "current-password");
+            if (title) title.textContent = isSignup ? "Create your account" : "Welcome back";
+            if (cta) cta.textContent = isSignup ? "Create account" : "Sign in";
+          });
+        });
+
+        var pwBtn = panel.querySelector(".js-pw-toggle");
+        if (pwInput && pwBtn) {
+          pwBtn.addEventListener("click", function () {
+            var showing = pwInput.getAttribute("type") === "text";
+            pwInput.setAttribute("type", showing ? "password" : "text");
+            pwBtn.setAttribute("aria-pressed", String(!showing));
+            pwBtn.setAttribute("aria-label", showing ? "Show password" : "Hide password");
+          });
+        }
+      });
+
+      // 6. Ordered 8x8 Bayer Dither Canvas Simulation (honors prefers-reduced-motion)
+      var bayer8 = [
+         0, 32,  8, 40,  2, 34, 10, 42,
+        48, 16, 56, 24, 50, 18, 58, 26,
+        12, 44,  4, 36, 14, 46,  6, 38,
+        60, 28, 52, 20, 62, 30, 54, 22,
+         3, 35, 11, 43,  1, 33,  9, 41,
+        51, 19, 59, 27, 49, 17, 57, 25,
+        15, 47,  7, 39, 13, 45,  5, 37,
+        63, 31, 55, 23, 61, 29, 53, 21
+      ];
+
+      var reducedMotionQuery = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
+      var prefersReduced = Boolean(reducedMotionQuery && reducedMotionQuery.matches);
+
+      function renderBayerCanvas(canvas, t) {
+        var rect = canvas.parentElement.getBoundingClientRect();
+        var w = Math.max(120, Math.floor(rect.width / 4));
+        var h = Math.max(120, Math.floor(rect.height / 4));
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+        }
+        var ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        var img = ctx.createImageData(w, h);
+        var data = img.data;
+        for (var y = 0; y < h; y++) {
+          var ny = y / h;
+          for (var x = 0; x < w; x++) {
+            var nx = x / w;
+            var waveA = Math.sin(nx * 5.2 + t * 0.7) * Math.cos(ny * 4.1 - t * 0.45);
+            var waveB = Math.sin((nx * 2.4 + ny * 3.1) - t * 0.55) * 0.5;
+            var f = Math.max(0, Math.min(1, 0.36 + 0.34 * waveA + 0.24 * waveB));
+            var bayer = (bayer8[(y & 7) * 8 + (x & 7)] / 64.0 - 0.5) * 0.28;
+            var level = Math.floor(Math.max(0, Math.min(3, (f + bayer) * 3.6)));
+            var idx = (y * w + x) * 4;
+            if (level === 0) {
+              data[idx] = 7; data[idx + 1] = 8; data[idx + 2] = 9;
+            } else if (level === 1) {
+              data[idx] = 11; data[idx + 1] = 28; data[idx + 2] = 22;
+            } else if (level === 2) {
+              data[idx] = 18; data[idx + 1] = 62; data[idx + 2] = 42;
+            } else {
+              data[idx] = 104; data[idx + 1] = 158; data[idx + 2] = 48;
+            }
+            data[idx + 3] = 255;
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+      }
+
+      var canvases = Array.prototype.slice.call(document.querySelectorAll(".js-bayer-dither"));
+      var phase = 0.8;
+      selectView(initialView);
+      canvases.forEach(function (c) {
+        if (!c.closest("[hidden]")) renderBayerCanvas(c, phase);
+      });
+
+      if (!prefersReduced) {
+        var last = performance.now();
+        function tick(now) {
+          if (now - last >= 60) {
+            last = now;
+            phase += 0.04;
+            canvases.forEach(function (c) {
+              if (!c.closest("[hidden]")) {
+                renderBayerCanvas(c, phase);
+              }
+            });
+          }
+          requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      }
+    })();
+  </script>
+</body>
+</html>

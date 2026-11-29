@@ -1,70 +1,82 @@
-# Today Page Overrides
+# Today Page Specification — Run-of-the-Day Ledger (`today.md`)
 
-> **PROJECT:** AthlonIQ
-> **Generated:** 2026-11-27 00:36:09
-> **Page Type:** Dashboard / Data View
-
-> ⚠️ **IMPORTANT:** Rules in this file **override** the Master file (`design-system/MASTER.md`).
-> Only deviations from the Master are documented here. For all other rules, refer to the Master.
+> **PROJECT:** AthlonIQ — *"Track and Ledger"* Redesign (UI-10A Phase 1)
+> **Scope:** `/today` Run-of-the-Day Ledger (`web/src/features/dashboard/`), governed by [`shell.md`](shell.md) for persistent navigation chrome and [`MASTER.md`](../MASTER.md) for locked carbon-obsidian tokens, typography, and motion.
+> **Precedence:** UI-10A replaces the prior multi-card bento grid on `/today` with a single calm chronological training & fuel ledger.
 
 ---
 
-## Page-Specific Rules
+## 1. Editorial Layout & Grid Rhythm
 
-### Layout Overrides
-
-- **Max Width:** 1200px (standard)
-- **Layout:** Full-width sections, centered content
-
-### Spacing Overrides
-
-- No overrides — use Master spacing
-
-### Typography Overrides
-
-- No overrides — use Master typography
-
-### Color Overrides
-
-- No overrides — use Master colors
-
-### Component Overrides
-
-- Avoid: Load everything upfront
-- Avoid: No caching strategy
-- Avoid: Ignore bundle size growth
+| Viewport | Container & Columns | Surface Philosophy |
+|---|---|---|
+| **Desktop (`1440px`)** | Centered workspace (`max-w-[1120px]`) beside the `64px` Spine; `2`-column split below Header/Hero Strip (`minmax(0, 1fr)` main timeline + `320px`–`340px` right rail separated by a `1px` vertical hairline `#1E2226` or `40px` whitespace) | Hairline dividers (`1px solid rgba(255,255,255,0.07)`) and generous whitespace (`24–32px` gaps); **at most one raised surface (`#0D0F11`) per screen**; zero cards inside cards; `10–12px` corners |
+| **Mobile (`390px`)** | Single-column zero-overflow flow (`px-4`, `pb-24` clearing bottom dock) below `56px` slim mast | Hero Strip compacts gracefully to clean stacked/2-up hairline cells; Right Rail (`This week` + weight trend) stacks below the vertical timeline |
 
 ---
 
-## Page-Specific Components
+## 2. Above-the-Fold Anatomy (`Header` + `Hero Strip`)
 
-- No unique components for this page
+1. **Page Header**:
+   - Subtle date eyebrow in sentence case: e.g. `Sunday, Nov 29` (`13px`, `#94A3B8`, `font-medium`, zero uppercase monospace clutter).
+   - Hero greeting in bold white `Barlow Condensed` (`32px–38px`, `.font-display`, `letter-spacing: 0.015em`): e.g. `Good afternoon, Danny` (falling back to `Good afternoon` cleanly when profile name is unset — never `"null"`).
+   - Optional quiet inline notice **only** when onboarding/equipment is incomplete (`Finish profile setup` / `Confirm gym equipment` with single link to `/profile`, rendered as a clean hairline strip rather than a glowing box).
+2. **Hero Strip (`1`-row Hairline-Divided Telemetry Bar)**:
+   - Framed between crisp `1px` top and bottom hairline dividers (`border-y border-white/[0.08]`), split into **3 calm segments** (`grid-cols-1 sm:grid-cols-3` with vertical hairline separators on `sm+`):
+     - **Readiness**:
+       - Label: `Readiness` (sentence case, `#94A3B8`).
+       - Value: Large `Barlow Condensed` `tabular-nums` score (`88` with subtle `/ 100`) when logged, OR `—` + clean inline electric-lime `Check in` button/link (`min-h-[44px]`) when unlogged (never fabricated).
+     - **Fuel**:
+       - Label: `Fuel` + quiet right-aligned `<ProvenanceDot />` tap-for-details button when calorie/macro targets are estimated/set.
+       - Readout: `0 / 2,622 kcal · 0 / 110 g` (`tabular-nums`, neutral white numerals + slate unit/target), OR quiet `"Set calorie target"` link to `/profile` when target is `null`.
+       - Track: One crisp segmented horizontal progress bar (`6px` height, `#0A0B0D` recessed track, electric-lime `#BEF264` energy segment + emerald `#10B981` protein tick/segment).
+     - **Next**:
+       - Label: `Up next`.
+       - Value: Concise next chronological item (e.g. `Next: Gym — Upper A`, `Next: Check-in`, or `All steps logged`), paired with a quiet quick jump arrow.
 
 ---
 
-## Recommendations
+## 3. Main Column — Vertical Daily Timeline (The Ledger)
 
-- Effects: Soft box-shadow (multiple: -5px -5px 15px, 5px 5px 15px), smooth press (150ms), inner subtle shadow
-- Performance: Lazy load below-fold images and content
-- Performance: Set appropriate cache headers
-- Performance: Monitor and minimize bundle size
+Chronological checkpoints running down a continuous **`1px` vertical track line** (`rgba(255,255,255,0.09)`), anchored on the left by `20px` circular status nodes:
+
+1. **Checkpoint States (Semantic & Restraint)**:
+   - **Active / First Unfinished Checkpoint (Highlight)**:
+     - Track node: Solid electric-lime ring/dot (`#BEF264`) with soft focal halo.
+     - Surface: The screen's **single raised container** (`#0D0F11` carbon surface, `12px` radius, `1px` `#BEF264/35` hairline, subtle inner sheen) OR crisp elevated row carrying **the view's primary lime CTA button** (`min-h-[44px]`, `10px` radius, dark text on `#BEF264`).
+     - Supports immediate inline logging (e.g. quick Sleep / Quality / Soreness / Fatigue check-in fields right inside the active checkpoint) or opening a clean bottom/side sheet.
+   - **Completed Checkpoint**:
+     - Track node: Quiet emerald (`#10B981`) filled dot with `Check` icon.
+     - Surface: Flat on canvas (zero raised card box), crisp hairline bottom separator, showing concise logged summary in `tabular-nums` (e.g. `Breakfast · 540 kcal · 34 g protein`) + subtle `Edit` / `+ Add` action (`44px` hit target).
+   - **Pending / Upcoming Checkpoint**:
+     - Track node: Hollow `#070809` circle with neutral `1.5px` slate border.
+     - Surface: Flat on canvas, muted secondary label and single `min-h-[44px]` ghost/hairline action trigger (`+ Log`, `Start session`).
+2. **Standard Chronological Sequence**:
+   - **Morning check-in**: Readiness telemetry (`sleepHours`, `sleepQuality`, `soreness`, `fatigue`, optional `stress`). Submits cleanly when all 4 required inputs are filled.
+   - **Breakfast / Lunch / Dinner / Snacks**: Grouped compact fuel ledger rows showing logged calories & protein (`tabular-nums`), `"AI estimate"` tap-for-details provenance dot on unconfirmed photo scans (never showing unconfirmed numbers inside daily confirmed totals), and inline `+ Log meal` / `Scan photo` actions.
+   - **Training**: Scheduled session title from active workout plan (or `"No session scheduled"` / `"Rest day"`), with one-tap `Start workout` / `Log sport` action launching `/train`.
+   - **Weigh-in (optional)**: Today's scale entry (`70.8 kg`) or quiet `Log weigh-in` trigger (`min-h-[44px]`).
 
 ---
 
-## AthlonIQ Canonical Overrides (`/today`)
+## 4. Right Rail — Weekly Context (`320px–340px`, Desktop)
 
-- **Lazy Route Chunk Isolation & Sticky Desktop Rail**:
-  - All UI changes for `/today` live strictly inside `web/src/features/dashboard/` (lazy chunk) and shared CSS classes inside `web/src/styles/globals.css`, while the authenticated desktop left rail (`App.tsx`) uses `md:sticky md:top-0 md:h-dvh overflow-hidden` (`w-60`, collapsible to `w-[72px]`) with grouped navigation (`OVERVIEW`, `TRAINING & FUEL`, `RECOVERY & INSIGHTS`, `ACCOUNT`), active `.surface-elevated` pill + `3px` electric-lime left accent bar, scrollable middle `<nav>` (`flex-1 overflow-y-auto min-h-0`), and a pinned footer. `html, body` uses `overflow-x: clip` so sticky positioning remains intact.
-- **2-Tier Telemetry Bento Rhythm (`max-w-[1280px]`)**:
-  - `390px` Mobile: Single-column zero-overflow stack (`space-y-3.5`) with fixed bottom navigation dock and `QuickActionsRow` (`2×2`, `min-h-[44px]`).
-  - Above the Fold (`md+` / Desktop): Compact single-row Onboarding notice (when incomplete) → `DashboardHeader` + compact `QuickActionsRow` (`4` actions in a single row).
-  - Row 1 (`lg:grid-cols-12`, `items-stretch`): Hero `ReadinessStrip` (`lg:col-span-5`, `Ring` score when logged or guided `"No check-in yet"` + `"Log recovery check-in"` + `"Quick Check-in"`) + `NutritionCard` (`lg:col-span-7`, horizontal `Daily Calories` & `Daily Protein` wells + compact `Carbs`/`Fats`/`Pending` strip).
-  - Row 2 (`md:grid-cols-2 xl:grid-cols-3`, `items-stretch`): Three balanced peer cards — `TodayTrainingCard`, `WeeklyConsistencyCard`, and `WeightTrendCard` (`md:col-span-2 xl:col-span-1` to avoid orphan spans on `md`).
-  - Row 3 (`MoreAccordion`): 4 insight accordions arranged in `grid-cols-1 md:grid-cols-2 gap-3`.
-- **De-Noised Provenance & Typography**:
-  - Cards on `/today` use compact `<ProvenanceDot compact />` indicators (`title` + `aria-label` + `.sr-only` copy) instead of repeating `"Initial baseline estimate"` text across every card; `Barlow Condensed` headings apply `.font-display` (`letter-spacing: 0.015em`).
-- **Surface Elevation Hierarchy**:
-  - Hero `ReadinessStrip` uses `.surface-card` + subtle pointer spotlight (`Card spotlight` pattern) and recessed `.surface-well` telemetry containers.
-  - Primary cards (`NutritionCard`, `TodayTrainingCard`, `WeightTrendCard`, `WeeklyConsistencyCard`) use Tier 2 `.surface-card` (`SectionCard`) framing Tier 4 `.surface-well` KPI readouts, progress tracks, `Ring`/sparklines, and adherence strips.
-- **Honest Guided Empty States**: Preserve exact contract copy (`"No check-in yet"`, `"Calorie target not set — finish onboarding"`, `"Confirm your equipment"`, `"Need 3 weigh-ins"`, `"Weekly frequency not set"`, and neutral `"No sessions"` on `Weekly Workload Balance` when 0 workouts and 0 activities exist in the 7-day window — never `"OPTIMAL"`).
+Separated by `1px` vertical hairline on desktop and clean top hairline below the timeline on `390px` mobile. Uses **zero cards inside cards** — only hairline sections:
 
+1. **`This week` (Training Adherence)**:
+   - Header: `This week` + quiet `2 / 4 sessions` (`tabular-nums`) or `Weekly goal not set` when unconfigured.
+   - Compact **7-day adherence strip** (`M T W T F S S` interactive day nodes, `min-h-[44px]` touch/focus targets, emerald fill for logged days, lime outline ring for today, `sr-only` table & keyboard/hover status readout).
+2. **`Weight trend` (7-Day Rolling)**:
+   - Header: `Weight trend` + weekly delta (`+0.28 kg` or `0 / 3 weigh-ins`) + tap-for-details provenance dot (`calculated_estimate`).
+   - Honest empty state when `< 3` entries exist (`"Need 3 weigh-ins"`), OR smooth zero-dep SVG sparkline + dashed rolling average (`TrendChart` grammar, `tabular-nums`, keyboard/hover tooltips, `sr-only` data table).
+3. **`Weekly workload` (Quiet Summary Line)**:
+   - Single compact hairline-separated summary row for multi-sport load (`No sessions` neutral state when 0 workouts and 0 activities exist in the 7-day window — never `"OPTIMAL"`).
+
+---
+
+## 5. Truth-in-UI, Contrast & Accessibility Rules
+
+- **Zero Fabricated Numbers**: Missing targets, unlogged morning check-ins, and empty weights render `—` or explicit guided prompts (`"Check in"`, `"Set calorie target"`, `"Need 3 weigh-ins"`, `"No sessions"`).
+- **Selective Provenance**: Tap-for-details `<ProvenanceDot />` (`44px` hit target or accessible disclosure button) appears **only** on targets, calculated estimates, and AI-derived values — never repeated identically on every row.
+- **Typography & Numerals**: Large KPI values in bold `Barlow Condensed` (`tabular-nums`), crisp `Inter` labels in sentence case (no `UPPERCASE MONO` noise on every sub-label).
+- **Motion & Touch Targets**: Check-in expanders and toast notices use `200ms–320ms` transform/opacity rules honoring `@media (prefers-reduced-motion: reduce)`. Every button, link, and day marker maintains `>= 44×44px` interactive bounds with `>= 8px` spacing.
