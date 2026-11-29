@@ -127,10 +127,10 @@ void main() {
 
   float n1 = fbm(warpedUv + vec2(u_time * 0.65, -u_time * 0.35));
   float n2 = fbm(warpedUv + n1 * u_waveAmplitude * 3.0 + vec2(-u_time * 0.4, u_time * 0.55));
-  float ridge = smoothstep(0.22, 0.88, n2);
+  float ridge = smoothstep(0.18, 0.78, n2);
 
   float centerDist = length(aspectUv);
-  float rimLift = smoothstep(0.18, 0.85, centerDist);
+  float rimLift = smoothstep(0.16, 0.84, centerDist);
   float revealBoost = (u_mouseEffect == 1) ? mouseMask * u_mouseStrength * 0.48 : 0.0;
 
   float rippleBoost = 0.0;
@@ -141,10 +141,10 @@ void main() {
     rippleBoost = ring * (1.0 - u_rippleAge / 1.2) * 0.35;
   }
 
-  float field = clamp(ridge * (0.45 + 0.55 * rimLift) + revealBoost + rippleBoost, 0.0, 1.0);
+  float field = clamp(ridge * (0.55 + 0.45 * rimLift) + revealBoost + rippleBoost, 0.0, 1.0);
 
-  vec3 col = mix(u_baseColor, u_waveColor, smoothstep(0.12, 0.72, field));
-  col = mix(col, u_accentColor, smoothstep(0.66, 1.0, field) * 0.65);
+  vec3 col = mix(u_baseColor, u_waveColor, smoothstep(0.08, 0.64, field));
+  col = mix(col, u_accentColor, smoothstep(0.54, 0.96, field) * 0.82);
 
   float threshold = (u_ditherMode == 0)
     ? bayer8x8(ivec2(blockCoord))

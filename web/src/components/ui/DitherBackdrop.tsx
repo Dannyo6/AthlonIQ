@@ -3,15 +3,15 @@ import type { DitherRgbTuple } from "./Dither";
 
 const LazyDither = React.lazy(() => import("./Dither"));
 
-const CARBON_BG: DitherRgbTuple = [0.027, 0.031, 0.035];
-const HERO_WAVE: DitherRgbTuple = [0.063, 0.24, 0.165];
-const HERO_ACCENT: DitherRgbTuple = [0.42, 0.64, 0.2];
+const CARBON_BG: DitherRgbTuple = [0.008, 0.011, 0.012];
+const HERO_WAVE: DitherRgbTuple = [0.055, 0.34, 0.19];
+const HERO_ACCENT: DitherRgbTuple = [0.66, 0.9, 0.24];
 
 const DitherBackdropInner: React.FC = () => {
   return (
     <>
       <div
-        className="athloniq-dither-layer z-0 transition-opacity duration-500 opacity-70"
+        className="athloniq-dither-layer z-0 transition-opacity duration-500 opacity-85"
         aria-hidden="true"
       >
         <Suspense fallback={null}>
@@ -20,11 +20,11 @@ const DitherBackdropInner: React.FC = () => {
             waveColor={HERO_WAVE}
             accentColor={HERO_ACCENT}
             ditherMode="bayer"
-            colorNum={4}
+            colorNum={6}
             pixelSize={2}
-            waveSpeed={0.035}
-            waveFrequency={2.8}
-            waveAmplitude={0.28}
+            waveSpeed={0.032}
+            waveFrequency={2.3}
+            waveAmplitude={0.34}
             mouseEffect="reveal"
             mouseRadius={0.28}
             mouseStrength={0.6}

@@ -463,4 +463,20 @@ describe("UI-5: 390px Ergonomics & Truth in UI Regression Suite", () => {
       expect(regenButton.className).toMatch(/min-h-\[44px\]/);
     });
   });
+
+  // =========================================================================
+  // 7. Mobile Shell Spine & 5-Icon Dock Contract
+  // =========================================================================
+  describe("Mobile 5-Icon Navigation Config", () => {
+    it("enforces 5 concise destinations (Today, Fuel, Train, Recover, Progress)", async () => {
+      const { MOBILE_DOCK_ITEMS } = await import("@/app/App");
+      expect(MOBILE_DOCK_ITEMS.map((i) => ({ id: i.id, path: i.path, label: i.label }))).toEqual([
+        { id: "today", path: "/today", label: "Today" },
+        { id: "fuel", path: "/fuel", label: "Fuel" },
+        { id: "train", path: "/train", label: "Train" },
+        { id: "recover", path: "/recover", label: "Recover" },
+        { id: "progress", path: "/progress", label: "Progress" },
+      ]);
+    });
+  });
 });

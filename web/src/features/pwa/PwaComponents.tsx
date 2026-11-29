@@ -114,7 +114,7 @@ export const PwaInstallCard: React.FC<PwaInstallCardProps> = ({
             <CheckCircle2 className="h-5 w-5" />
           </div>
           <div>
-            <div className="text-xs font-bold text-white">Standalone OS Mode Active</div>
+            <div className="text-xs font-bold text-white">Standalone App Mode Active</div>
             <div className="text-[11px] text-slate-400 mt-0.5">
               AthlonIQ is installed as an autonomous Progressive Web App.
             </div>

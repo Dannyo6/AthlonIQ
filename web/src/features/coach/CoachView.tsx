@@ -175,21 +175,21 @@ export const CoachView: React.FC<CoachViewProps> = ({ now }) => {
         <div>
           <h1 className="text-2xl font-black text-white flex items-center gap-2 tracking-tight">
             <Bot className="h-6 w-6 text-athloniq-lime shrink-0" aria-hidden="true" />
-            <span>Personal AI Coach &amp; Biomechanics OS</span>
+            <span>Personal AI Coach</span>
           </h1>
           <p className="text-sm text-slate-400 mt-0.5">
-            Grounded athletic intelligence synthesized strictly via 8 allowlisted typed tools over
-            verified biometrics.
+            Grounded athletic guidance synthesized from your logged training, nutrition, and recovery.
           </p>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
           <Badge variant="lime">
-            <Sparkles className="h-3 w-3 mr-1 inline" aria-hidden="true" />8 TYPED TOOLS
+            <Sparkles className="h-3 w-3 mr-1 inline" aria-hidden="true" />
+            GROUNDED CONTEXT
           </Badge>
           <Badge variant="emerald">
             <ShieldCheck className="h-3 w-3 mr-1 inline" aria-hidden="true" />
-            ZERO PII EXPOSURE
+            PRIVATE SESSION
           </Badge>
         </div>
       </div>

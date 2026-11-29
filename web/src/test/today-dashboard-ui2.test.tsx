@@ -75,7 +75,7 @@ describe("UI-2: Today Dashboard Screen & Components (390px spec)", () => {
     vi.spyOn(useAthloniqStateModule, "useAthloniqState").mockReturnValue(defaultState as any);
   }
 
-  it("renders quick-action links with correct href destinations and touch target classes", () => {
+  it("renders Run-of-the-Day timeline links with canonical /fuel, /train, /progress, and /recover hrefs and 44px touch targets", () => {
     setupStateMock();
 
     render(
@@ -84,32 +84,29 @@ describe("UI-2: Today Dashboard Screen & Components (390px spec)", () => {
       </MemoryRouter>
     );
 
-    // 1. Log meal -> /nutrition
-    const logMealLink = screen.getByRole("link", { name: /Log meal/i });
-    expect(logMealLink).toBeInTheDocument();
-    expect(logMealLink.getAttribute("href")).toBe("/nutrition");
-    expect(logMealLink.className).toContain("min-h-[44px]");
+    // Hero Strip & Chronological Ledger links
+    const fuelLink = screen.getByRole("link", { name: /^Add$|^Log meal$/i });
+    expect(fuelLink).toBeInTheDocument();
+    expect(fuelLink.getAttribute("href")).toBe("/fuel");
+    expect(fuelLink.className).toContain("min-h-[44px]");
 
-    // 2. Start workout -> /workouts
-    const startWorkoutLink = screen.getByRole("link", { name: /Start workout/i });
-    expect(startWorkoutLink).toBeInTheDocument();
-    expect(startWorkoutLink.getAttribute("href")).toBe("/workouts");
-    expect(startWorkoutLink.className).toContain("min-h-[44px]");
+    const trainLink = screen.getByRole("link", { name: /^Start$|^Start session$/i });
+    expect(trainLink).toBeInTheDocument();
+    expect(trainLink.getAttribute("href")).toBe("/train");
+    expect(trainLink.className).toContain("min-h-[44px]");
 
-    // 3. Log weight -> /progress
-    const logWeightLink = screen.getByRole("link", { name: /Log weight/i });
-    expect(logWeightLink).toBeInTheDocument();
-    expect(logWeightLink.getAttribute("href")).toBe("/progress");
-    expect(logWeightLink.className).toContain("min-h-[44px]");
+    const weightLink = screen.getByRole("link", { name: /^Log$|^Log weigh-in$/i });
+    expect(weightLink).toBeInTheDocument();
+    expect(weightLink.getAttribute("href")).toBe("/progress");
+    expect(weightLink.className).toContain("min-h-[44px]");
 
-    // 4. Check-in -> /recovery
-    const checkInLink = screen.getByRole("link", { name: /Check-in/i });
+    const checkInLink = screen.getByRole("link", { name: /^Check in$|^Recovery log$/i });
     expect(checkInLink).toBeInTheDocument();
-    expect(checkInLink.getAttribute("href")).toBe("/recovery");
+    expect(checkInLink.getAttribute("href")).toBe("/recover");
     expect(checkInLink.className).toContain("min-h-[44px]");
   });
 
-  it("null calorie target displays fallback message and strictly hides kcal ratios", () => {
+  it("null calorie target displays 'Set calorie target' and strictly hides kcal ratios", () => {
     setupStateMock({
       goals: {
         ...baseGoals,
@@ -123,12 +120,8 @@ describe("UI-2: Today Dashboard Screen & Components (390px spec)", () => {
       </MemoryRouter>
     );
 
-    // Displays clear call to action without fabricated numbers
-    expect(
-      screen.getByText(/Calorie target not set — finish onboarding/i)
-    ).toBeInTheDocument();
-
-    // Must NOT display target ratios (e.g. "/ 2500 kcal" or "/ null kcal")
+    expect(screen.getByText(/Set calorie target/i)).toBeInTheDocument();
+    expect(screen.queryByText(/\/ 2,500 kcal/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/\/ 2500 kcal/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/\/ null kcal/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/kcal remaining/i)).not.toBeInTheDocument();
@@ -255,7 +248,9 @@ describe("UI-2: Today Dashboard Screen & Components (390px spec)", () => {
       </MemoryRouter>
     );
 
-    fireEvent.click(screen.getByRole("button", { name: /Quick Check-in/i }));
+    expect(screen.getByRole("button", { name: /Quick Check-in|Log check-in/i })).toBeInTheDocument();
+    const expandBtn = screen.getByRole("button", { name: /Quick Check-in|Log check-in/i });
+    fireEvent.click(expandBtn);
 
     const sleepInput = screen.getByLabelText(/Sleep Hours/i) as HTMLInputElement;
     const qualitySelect = screen.getByLabelText(/Quality \(1-5\)/i) as HTMLSelectElement;
@@ -307,5 +302,21 @@ describe("UI-2: Today Dashboard Screen & Components (390px spec)", () => {
     expect(
       screen.getByText(/No workouts or activities logged in the last 7 days/i)
     ).toBeInTheDocument();
+  });
+
+  it("limits Today Ledger to at most one raised surface (active checkpoint) when rendering", () => {
+    setupStateMock({
+      hasTodayCheckIn: false,
+      readiness: null,
+    });
+
+    const { container } = render(
+      <MemoryRouter>
+        <DashboardView onNavigate={vi.fn()} />
+      </MemoryRouter>
+    );
+
+    const raisedSurfaces = container.querySelectorAll('[data-surface="raised"]');
+    expect(raisedSurfaces.length).toBe(1);
   });
 });

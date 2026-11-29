@@ -222,13 +222,13 @@ export const WorkoutsView: React.FC<WorkoutsViewProps> = ({ now }) => {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-athloniq-border pb-5">
         <div>
-          <h1 className="text-2xl font-black text-white flex items-center gap-2 tracking-tight">
+          <h2 className="text-2xl font-black text-white flex items-center gap-2 tracking-tight">
             <Dumbbell className="h-6 w-6 text-athloniq-lime" />
-            Training & Progression Engine
-          </h1>
+            Strength Training
+          </h2>
           <p className="text-sm text-slate-400 mt-0.5">
-            Equipment-constrained home-gym templates, live session logger, and
-            deterministic overload engine.
+            Equipment-aware training templates, live session logger, and
+            progression tracking.
           </p>
         </div>
         {activeTab === "templates" && (

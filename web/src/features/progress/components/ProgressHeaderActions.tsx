@@ -28,7 +28,7 @@ export const ProgressHeaderActions: React.FC<ProgressHeaderActionsProps> = ({
             <span>Physique, Calibrations &amp; Recovery Analytics</span>
           </h1>
           <p className="text-sm text-slate-400 mt-0.5">
-            Deterministic energy calibrations, multi-sport fatigue flags, private photo timeline, and volume metrics.
+            Energy calibrations, multi-sport workload tracking, private photo timeline, and volume metrics.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">

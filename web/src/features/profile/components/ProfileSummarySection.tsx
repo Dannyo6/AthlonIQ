@@ -135,16 +135,16 @@ export const ProfileSummarySection: React.FC<ProfileSummarySectionProps> = ({
       <Card className="space-y-4">
         <div className="flex items-center gap-2">
           <Shield className="h-5 w-5 text-emerald-400 shrink-0" aria-hidden="true" />
-          <h3 className="font-bold text-white">Privacy & RLS Verification</h3>
+          <h3 className="font-bold text-white">Privacy & Data Integrity</h3>
         </div>
         <div className="space-y-3 text-xs text-slate-300">
           <div className="flex items-center gap-2 text-emerald-400">
             <Activity className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Row-Level Security Active (auth.uid() = user_id)</span>
+            <span>Account-Isolated Private Storage</span>
           </div>
           <div className="flex items-center gap-2 text-emerald-400">
             <Activity className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Deterministic Rules Engine (Zero Fabricated HRV)</span>
+            <span>Calculated Targets Without Fabricated Data</span>
           </div>
           <div className="flex items-center gap-2 text-emerald-400">
             <Activity className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -153,7 +153,7 @@ export const ProfileSummarySection: React.FC<ProfileSummarySectionProps> = ({
         </div>
         <div className="pt-3 border-t border-athloniq-border">
           <div className="text-[11px] text-slate-400">
-            All biometrics, equipment items, and check-in scores are deterministically verified and synchronized with PostgreSQL Row-Level Security (RLS) policies in Supabase.
+            Your biometrics, equipment settings, and check-in logs remain private to your account and sync securely.
           </div>
         </div>
       </Card>

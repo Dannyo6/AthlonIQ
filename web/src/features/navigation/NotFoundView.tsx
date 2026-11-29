@@ -31,7 +31,7 @@ export const NotFoundView: React.FC = () => {
             Page Not Found
           </h1>
           <p className="text-xs text-slate-400 leading-relaxed max-w-sm mx-auto">
-            The requested trajectory does not exist in AthlonIQ OS. The route may have been relocated or entered incorrectly.
+            The requested path does not exist in AthlonIQ. The route may have been relocated or entered incorrectly.
           </p>
         </div>
 
@@ -41,7 +41,7 @@ export const NotFoundView: React.FC = () => {
             className="inline-flex items-center justify-center gap-2 w-full py-3 px-5 rounded-xl font-bold text-xs text-slate-950 bg-athloniq-lime hover:bg-athloniq-lime-hover transition-all shadow-glow-lime hover:scale-[1.02] active:scale-[0.98]"
           >
             <ArrowLeft className="h-4 w-4" />
-            <span>Return to Today Dashboard</span>
+            <span>Return to Today</span>
           </Link>
         </div>
       </div>

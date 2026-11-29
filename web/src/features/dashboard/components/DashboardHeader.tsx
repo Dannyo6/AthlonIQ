@@ -17,7 +17,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
 }) => {
   const formattedDate = useMemo(() => {
     return new Intl.DateTimeFormat("en-US", {
-      weekday: "short",
+      weekday: "long",
       month: "short",
       day: "numeric",
     }).format(new Date());
@@ -38,18 +38,10 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
 
   return (
     <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-2.5 pt-0.5">
-      <div className="space-y-0.5">
-        <div className="inline-flex items-center gap-2 text-[11px] font-mono font-semibold text-slate-400 uppercase tracking-widest tabular-nums">
-          <span
-            className="h-1.5 w-1.5 rounded-full bg-emerald-400 shrink-0"
-            aria-hidden="true"
-          />
-          <span>{formattedDate}</span>
-          <span className="text-slate-600" aria-hidden="true">
-            •
-          </span>
-          <span className="text-emerald-400">Daily Overview</span>
-        </div>
+      <div className="space-y-1">
+        <p className="text-[13px] font-medium text-slate-400 tabular-nums">
+          {formattedDate}
+        </p>
         <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-[0.015em] text-white leading-tight">
           {greeting}
         </h1>

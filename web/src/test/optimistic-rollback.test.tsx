@@ -1,6 +1,6 @@
 import React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { renderHook, act } from "@testing-library/react";
+import { renderHook, act, waitFor } from "@testing-library/react";
 import { AthloniqProvider, useAthloniqState } from "@/hooks/useAthloniqState";
 import * as AuthContextModule from "@/features/auth/AuthContext";
 import { foodEntriesRepo } from "@/services/repo/foodEntriesRepo";
@@ -135,17 +135,15 @@ describe("Optimistic Updates and Rollback Behavior", () => {
       });
     });
 
-    // Expect state to be rolled back to original count
-    expect(result.current.foodEntries.length).toBe(initialLength);
-
-    // Expect syncStatus to be marked as failed
-    expect(result.current.syncStatus).toBe("failed");
-    expect(result.current.syncError).toContain("Database connection dropped");
-
-    // Expect warning toast to be displayed to athlete
-    expect(result.current.toast).not.toBeNull();
-    expect(result.current.toast?.type).toBe("warning");
-    expect(result.current.toast?.message).toContain("Rolled back");
+    // Expect state to be rolled back and syncStatus marked as failed once async repo rejection settles
+    await waitFor(() => {
+      expect(result.current.foodEntries.length).toBe(initialLength);
+      expect(result.current.syncStatus).toBe("failed");
+      expect(result.current.syncError).toContain("Database connection dropped");
+      expect(result.current.toast).not.toBeNull();
+      expect(result.current.toast?.type).toBe("warning");
+      expect(result.current.toast?.message).toContain("Rolled back");
+    });
   });
 
   it("blocks repo writes completely when demo fixture is active", async () => {

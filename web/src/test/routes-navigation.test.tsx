@@ -52,7 +52,7 @@ describe("AthlonIQ Routing, Code Splitting & Unsaved Guard", () => {
     });
   });
 
-  it("renders /today view with sticky viewport-locked desktop sidebar and collapsible rail", async () => {
+  it("renders /today view with sticky 64px Spine, 5 primary destinations, Ask drawer, and Avatar account menu without retired chrome", async () => {
     render(
       <MemoryRouter initialEntries={["/today"]}>
         <App />
@@ -60,27 +60,53 @@ describe("AthlonIQ Routing, Code Splitting & Unsaved Guard", () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText(/Today Dashboard/i)).toBeInTheDocument();
-      expect(screen.getByText(/Readiness State/i)).toBeInTheDocument();
-    });
+      expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+        /Good (morning|afternoon|evening)/i
+      );
+      expect(screen.getByText(/Up next/i)).toBeInTheDocument();
+    }, { timeout: 6000 });
 
     const aside = screen.getByTestId("desktop-sidebar");
     expect(aside.className).toContain("md:sticky");
     expect(aside.className).toContain("md:top-0");
     expect(aside.className).toContain("md:h-dvh");
-    expect(aside.className).toContain("overflow-hidden");
+    expect(aside.className).toContain("md:w-16");
 
     const nav = screen.getByRole("navigation", { name: "Primary navigation" });
-    expect(nav.className).toContain("overflow-y-auto");
-    expect(nav.className).toContain("min-h-0");
+    expect(nav).toBeInTheDocument();
+    for (const label of ["Today", "Fuel", "Train", "Recover", "Progress"]) {
+      const link = screen.getAllByRole("link", { name: new RegExp(`^${label}$`, "i") })[0];
+      expect(link).toBeInTheDocument();
+      expect(link.className).toContain("min-h-[44px]");
+    }
 
-    const collapseBtn = screen.getByRole("button", { name: /Collapse navigation rail/i });
-    expect(collapseBtn).toHaveAttribute("aria-expanded", "true");
-    fireEvent.click(collapseBtn);
-    expect(screen.getByRole("button", { name: /Expand navigation rail/i })).toHaveAttribute(
-      "aria-expanded",
-      "false"
-    );
+    // Permanent chrome removals: zero Cloud synced pill, zero Coach ONLINE, zero sidebar readiness box
+    expect(screen.queryByText(/Cloud synced/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Coach ONLINE/i)).not.toBeInTheDocument();
+    expect(screen.queryByTestId("sidebar-readiness-widget")).not.toBeInTheDocument();
+
+    // Global Ask coach drawer opens and closes via Escape
+    const askBtn = screen.getAllByRole("button", { name: /Ask coach/i })[0];
+    expect(askBtn.className).toContain("min-h-[44px]");
+    fireEvent.click(askBtn);
+    const askDialog = await screen.findByRole("dialog", { name: /Ask Coach/i });
+    expect(askDialog).toBeInTheDocument();
+    expect(screen.getByLabelText(/Ask coach prompt/i)).toHaveAttribute("name", "prompt");
+    expect(screen.getByRole("link", { name: /Open full history/i })).toHaveAttribute("href", "/coach");
+
+    fireEvent.keyDown(document, { key: "Escape" });
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog", { name: /Ask Coach/i })).not.toBeInTheDocument();
+    });
+
+    // Athlete Avatar menu exposes Profile & Setup and Sign out
+    const avatarBtn = screen.getAllByRole("button", { name: /Account menu/i })[0];
+    expect(avatarBtn.className).toContain("min-h-[44px]");
+    expect(avatarBtn).toHaveAttribute("aria-haspopup", "menu");
+    fireEvent.click(avatarBtn);
+    expect(screen.getByRole("menu")).toBeInTheDocument();
+    expect(screen.getByRole("menuitem", { name: /Profile & Setup/i })).toBeInTheDocument();
+    expect(screen.getByRole("menuitem", { name: /Sign out/i })).toBeInTheDocument();
   });
 
   it("redirects '/' root path to '/today'", async () => {
@@ -91,8 +117,10 @@ describe("AthlonIQ Routing, Code Splitting & Unsaved Guard", () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText(/Today Dashboard/i)).toBeInTheDocument();
-      expect(document.title).toContain("Today Dashboard");
+      expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+        /Good (morning|afternoon|evening)/i
+      );
+      expect(document.title).toContain("Today — AthlonIQ");
     }, { timeout: 4000 });
   });
 
@@ -104,13 +132,15 @@ describe("AthlonIQ Routing, Code Splitting & Unsaved Guard", () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText(/Today Dashboard/i)).toBeInTheDocument();
-      expect(document.title).toContain("Today Dashboard");
+      expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+        /Good (morning|afternoon|evening)/i
+      );
+      expect(document.title).toContain("Today — AthlonIQ");
     }, { timeout: 4000 });
     expect(screen.queryByText(/404 Out of Bounds/i)).not.toBeInTheDocument();
   });
 
-  it("renders /nutrition view directly", async () => {
+  it("renders /fuel and redirects legacy /nutrition cleanly", async () => {
     render(
       <MemoryRouter initialEntries={["/nutrition"]}>
         <App />
@@ -119,24 +149,30 @@ describe("AthlonIQ Routing, Code Splitting & Unsaved Guard", () => {
 
     await waitFor(() => {
       expect(screen.getByText(/Indian Nutrition & Energy Balance/i)).toBeInTheDocument();
-      expect(document.title).toContain("Nutrition & Energy");
+      expect(document.title).toContain("Fuel — AthlonIQ");
     }, { timeout: 8000 });
   }, 15000);
 
-  it("renders /workouts view directly", async () => {
-    render(
+  it("renders /train hub with Strength & Cardio tabs and redirects legacy /workouts & /activities cleanly", async () => {
+    const { unmount } = render(
       <MemoryRouter initialEntries={["/workouts"]}>
         <App />
       </MemoryRouter>
     );
 
     await waitFor(() => {
-      expect(screen.getByText(/Training & Progression Engine/i)).toBeInTheDocument();
-      expect(document.title).toContain("Training & Equipment");
+      expect(screen.getByRole("tab", { name: /^Strength$/i })).toHaveAttribute(
+        "aria-selected",
+        "true"
+      );
+      expect(screen.getByRole("tab", { name: /Cardio & Sports/i })).toHaveAttribute(
+        "aria-selected",
+        "false"
+      );
+      expect(document.title).toContain("Train — AthlonIQ");
     }, { timeout: 8000 });
-  }, 15000);
+    unmount();
 
-  it("renders /activities view directly", async () => {
     render(
       <MemoryRouter initialEntries={["/activities"]}>
         <App />
@@ -144,12 +180,15 @@ describe("AthlonIQ Routing, Code Splitting & Unsaved Guard", () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText(/Activities & Cardio/i)).toBeInTheDocument();
-      expect(document.title).toContain("Activities & Cardio");
-    }, { timeout: 4000 });
-  });
+      expect(screen.getByRole("tab", { name: /Cardio & Sports/i })).toHaveAttribute(
+        "aria-selected",
+        "true"
+      );
+      expect(screen.getByText(/Sports & Activity Tracker/i)).toBeInTheDocument();
+    }, { timeout: 8000 });
+  }, 15000);
 
-  it("renders /recovery view directly", async () => {
+  it("renders /recover and redirects legacy /recovery cleanly", async () => {
     render(
       <MemoryRouter initialEntries={["/recovery"]}>
         <App />
@@ -158,7 +197,7 @@ describe("AthlonIQ Routing, Code Splitting & Unsaved Guard", () => {
 
     await waitFor(() => {
       expect(screen.getByText(/Recovery & Readiness/i)).toBeInTheDocument();
-      expect(document.title).toContain("Recovery & Readiness");
+      expect(document.title).toContain("Recover — AthlonIQ");
     }, { timeout: 4000 });
   });
 
@@ -170,10 +209,10 @@ describe("AthlonIQ Routing, Code Splitting & Unsaved Guard", () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText(/Physique Analytics/i)).toBeInTheDocument();
-      expect(document.title).toContain("Physique Analytics");
-    });
-  });
+      expect(screen.getByText(/Physique, Calibrations & Recovery Analytics/i)).toBeInTheDocument();
+      expect(document.title).toContain("Progress — AthlonIQ");
+    }, { timeout: 6000 });
+  }, 15000);
 
   it("renders /coach view directly", async () => {
     render(
@@ -183,10 +222,10 @@ describe("AthlonIQ Routing, Code Splitting & Unsaved Guard", () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText(/AI Performance Coach/i)).toBeInTheDocument();
-      expect(document.title).toContain("AI Performance Coach");
-    });
-  });
+      expect(screen.getByText(/Personal AI Coach/i)).toBeInTheDocument();
+      expect(document.title).toContain("Coach — AthlonIQ");
+    }, { timeout: 6000 });
+  }, 15000);
 
   it("renders /profile view directly", async () => {
     render(
@@ -196,10 +235,10 @@ describe("AthlonIQ Routing, Code Splitting & Unsaved Guard", () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText(/Profile & Setup/i)).toBeInTheDocument();
+      expect(screen.getByText(/Athlete Identity & Onboarding Calibration/i)).toBeInTheDocument();
       expect(document.title).toContain("Profile & Setup");
-    });
-  });
+    }, { timeout: 6000 });
+  }, 15000);
 
   it("renders designed 404 page for unknown paths with link to /today", async () => {
     render(
@@ -211,7 +250,7 @@ describe("AthlonIQ Routing, Code Splitting & Unsaved Guard", () => {
     await waitFor(() => {
       expect(screen.getByText(/404 Out of Bounds/i)).toBeInTheDocument();
       expect(screen.getByText(/Page Not Found/i)).toBeInTheDocument();
-      expect(screen.getByRole("link", { name: /Return to Today Dashboard/i })).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: /Return to Today/i })).toHaveAttribute("href", "/today");
     });
   });
 

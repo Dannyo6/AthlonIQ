@@ -1,11 +1,23 @@
 # AthlonIQ — Handoff State & Verification Snapshot
 
-**Timestamp**: 2026-11-27 15:10 IST  
-**Project**: AthlonIQ (Personal AI Performance & Physique OS)  
+**Timestamp**: 2026-11-29 16:15 IST  
+**Phase**: UI-10A Phase 2 — "Track and Ledger" Shell (The Spine), 5-Item Navigation, Persistent Ask Sheet & Run-of-the-Day Today Ledger  
+**Project**: AthlonIQ (Personal AI Performance & Physique Ledger)  
 **Hosted Supabase Reference**: `ghxotyoiquyyowydxshb`  
 **API Auth**: FastAPI with PyJWKClient against Supabase Auth JWKS (`https://ghxotyoiquyyowydxshb.supabase.co/auth/v1/.well-known/jwks.json`)  
 **Current Branch**: `main`  
 **Node Version**: `v24.15.0`  
+
+---
+
+## 0. UI-10A Phase 2 Delta Summary
+- **Static Track-Lane Canvas (`web/src/styles/globals.css`)**: Added 4-layer static authenticated background (`--bg-track-arcs` concentric stadium curves `< 4.5%` opacity, `--bg-grain`, ambient lime/emerald radials — zero WebGL when authenticated), once-per-session `.brand-intro-draw` crest intro gated by `sessionStorage`, and `.spine-active-bar` / `.spine-nav-tooltip` / `.spine-lane-mark` styles honoring `prefers-reduced-motion`.
+- **The Spine & Unified 5-Item Navigation (`web/src/app/App.tsx`, `web/src/features/train/TrainView.tsx`, `web/src/features/coach/components/AskCoachSheet.tsx`)**:
+  - Consolidated top-level navigation to **5 destinations**: `Today` (`/today`), `Fuel` (`/fuel`), `Train` (`/train` hosting lazy `Strength` & `Cardio & Sports` `role="tablist"`/`"tab"` tabs), `Recover` (`/recover`), and `Progress` (`/progress`), with legacy redirects (`/nutrition`, `/workouts`, `/activities` -> `/train?tab=activities`, `/recovery`).
+  - Replaced wide collapsible sidebar with `64px` fixed desktop **Spine** (`md:sticky md:top-0 md:h-dvh md:w-16`), `56px` mobile mast + 5-icon bottom dock, lazy-loaded global `AskCoachSheet` (`role="dialog"`, Escape/backdrop close), and Athlete Avatar `role="menu"` popover (`Profile & Setup`, account email, `Sign out`).
+  - Retired `"Cloud synced"`, `"Coach ONLINE"`, permanent sidebar readiness card, uppercase sidebar section groups, rail email exposure, and `"OS"` / `"Deterministic"` / `"Engine"` / `"8 TYPED TOOLS"` / `"Row-Level Security Active"` UI copy across views.
+- **Run-of-the-Day Today Ledger (`web/src/features/dashboard/`)**:
+  - Updated `DashboardHeader.tsx` (sentence-case date + `Barlow Condensed` greeting), created `HeroStrip.tsx` (1-row hairline-divided 3-cell bar: `Readiness`, `Fuel` segmented track / null-calorie fallback, `Up next`), refactored `ReadinessStrip.tsx` & `MoreAccordion.tsx`, and rebuilt `DashboardView.tsx` into a chronological vertical timeline (`<= 1` `[data-surface="raised"]` active checkpoint) + hairline right rail (`This week` `AdherenceStrip`, `Weight trend` `Sparkline`, `MoreAccordion` keeping neutral `"No sessions"`).
 
 ---
 
@@ -542,6 +554,10 @@ ALL HOSTED RLS & STORAGE ISOLATION CHECKS PASSED SUCCESSFULLY.
 - **Palette, Raw RGBA/Hex, Emoji & Form-Label Audit (`Badge.tsx`, `Button.tsx`, `StatCard.tsx`, `brand.ts`, `RecoveryReadinessSummary.tsx`, `useAthloniqState.tsx`, `ReadinessStrip.tsx`, `SignInView.tsx`, `tailwind-tokens.test.ts`, activities/coach/nutrition/progress/workouts components)**: Purged all `purple-*`, `violet`, `orange-*`, `red-*`, `bg-slate-*`, `bg-zinc-*`, `bg-black/*`, raw `rgba(...)` inline shadows/hexes (moving theme colors into `:root` tokens + `.btn-sheen-*`/`.badge-inset` utilities), removed the PR toast flame emoji, added `name` attributes to `/today` `ReadinessStrip` and `SignInView` inputs alongside bound `<label htmlFor>`, and expanded `tailwind-tokens.test.ts` (`6` tests passing).
 - **`/signin`-Only `<Dither />` & Design Doc Diff (`App.tsx`, `DitherBackdrop.tsx`, `globals.css`, `design-system/athloniq/MASTER.md`)**: Removed `mode="ambient"` and `.ambient-dither-vignette`, mounting lazy `<DitherBackdrop />` exclusively when `!loading && !session` so authenticated tabs rest directly on the static 3-layer carbon-obsidian + radial aura + grain CSS canvas; patched `MASTER.md` minimally via manual diff.
 - **Verification**: Vite strict build (`tsc && vite build`) built `dist/assets/index-BbTlIufO.js` at `138.29 kB` (`39.57 kB` gzip) with 0 errors; `32/32` Vitest files (`259/259` tests) passing; `npm run scan:secrets` clean (`0` violations across `267` tracked files).
+
+### 20. UI-9B.6 — Pixel-Faithful Borderless Nocturnal Stage + Luminous Bayer Dither Sign-In Portal (2026-11-29)
+- **Luminous Bayer Dither & Center Scrim (`Dither.tsx`, `DitherBackdrop.tsx`, `globals.css`)**: Tuned FBM ridge/rim-lift blending and smooth multi-stop ramp in `Dither.tsx`, configured `DitherBackdrop.tsx` with `[0.008, 0.011, 0.012]` carbon base, `[0.055, 0.34, 0.19]` swirling deep-emerald clouds, `[0.66, 0.90, 0.24]` electric-lime peak crests (`colorNum: 6`, `pixelSize: 2`, `waveSpeed: 0.032`, `waveFrequency: 2.3`, `waveAmplitude: 0.34`, `opacity-85`), refined `.auth-dither-vignette` radial scrim (`0.86` -> `0.56` -> `0.16`), and added tokenized `.btn-lime-glow` in `globals.css`.
+- **Borderless Nocturnal Stage (`SignInView.tsx`, `auth-gate.test.tsx`, `design-system/athloniq/pages/signin.md`, `design-system/athloniq/preview-v2.html`)**: Removed the boxed auth card and segmented tab bar; added full-bleed top `<header>` with `<BrandMark size="md" />` + bold white `Barlow Condensed` `AthlonIQ` on left and `New here? Create account` / `Already have an account? Sign in` (`min-h-[44px]`) toggle on right; left-aligned condensed `Welcome back` / `Create your account` heading + `"Train with precision. Recover with clarity."` over a `380px` borderless column; sentence-case labels (`Athlete name`, `Email address`, `Password` + right-aligned `Forgot password?`), `.surface-well` `#0A0B0D` recessed inputs (`min-h-[44px]`), accessible `44×44px` `Eye`/`EyeOff` password visibility toggle (`aria-pressed`), and `min-h-[48px]` `.btn-lime-glow` CTA. Synced `pages/signin.md`, `preview-v2.html`, and `auth-gate.test.tsx` (`32/32` suites, `259/259` tests, `dist/assets/index-ButiIjyn.js` at `139.14 kB` / `39.70 kB` gzip).
 
 ---
 

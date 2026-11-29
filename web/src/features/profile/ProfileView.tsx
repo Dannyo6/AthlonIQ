@@ -428,7 +428,7 @@ export const ProfileView: React.FC = () => {
             Athlete Identity & Onboarding Calibration
           </h1>
           <p className="text-sm text-slate-400 mt-0.5">
-            Deterministic biometric anchors, verified home equipment, and audited macronutrient allocations.
+            Biometric anchors, verified home equipment, and macro targets.
           </p>
         </div>
 

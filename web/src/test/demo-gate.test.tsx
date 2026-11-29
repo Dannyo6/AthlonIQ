@@ -98,7 +98,9 @@ describe("Demo Fixture Environment Gate (VITE_ENABLE_DEMO)", () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText(/Today Dashboard/i)).toBeInTheDocument();
+      expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+        /Good (morning|afternoon|evening)/i
+      );
     });
 
     expect(screen.queryByRole("button", { name: /Load 14d Demo Fixture/i })).not.toBeInTheDocument();

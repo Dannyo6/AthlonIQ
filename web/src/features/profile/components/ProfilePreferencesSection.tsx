@@ -227,7 +227,7 @@ export const ProfileReviewStep: React.FC<ProfileReviewStepProps> = ({
             Profile Review & Plan Activation
           </h3>
           <p className="text-xs text-slate-400 mt-0.5">
-            Verify deterministic anchors and activate your personalized AthlonIQ engine.
+            Verify your baseline anchors and activate your personalized AthlonIQ plan.
           </p>
         </div>
         <ProvenanceBadge provenance="calculated_estimate" />

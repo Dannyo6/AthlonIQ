@@ -147,16 +147,16 @@ describe("Lane B3 Requirements Suite", () => {
       );
 
       const todayCard = screen.getByTestId("today-readiness-card");
-      expect(todayCard).toHaveTextContent("Daily Readiness: No check-in yet");
+      expect(todayCard).toHaveTextContent(/No check-in yet/i);
       expect(todayCard).not.toHaveTextContent("80%");
       expect(todayCard).not.toHaveTextContent("Prime");
 
-      const logLink = screen.getByRole("link", { name: /Log recovery check-in/i });
+      const logLink = screen.getByRole("link", { name: /Check in|Log check-in/i });
       expect(logLink).toBeInTheDocument();
-      expect(logLink.getAttribute("href")).toBe("/recovery");
+      expect(logLink.getAttribute("href")).toBe("/recover");
     });
 
-    it("Sidebar readiness widget renders 'No check-in yet' and link when hasTodayCheckIn is false", async () => {
+    it("Spine shell omits sidebar readiness widget while Today Hero Strip shows unlogged check-in link when hasTodayCheckIn is false", async () => {
       vi.spyOn(AuthContextModule, "useAuth").mockReturnValue({
         user: { id: "test-user-123", email: "athlete@athloniq.io" } as any,
         session: {} as any,
@@ -205,18 +205,18 @@ describe("Lane B3 Requirements Suite", () => {
         );
       });
 
-      const sidebarWidget = await screen.findByTestId("sidebar-readiness-widget");
-      expect(sidebarWidget).toHaveTextContent("No check-in yet");
-      expect(sidebarWidget).toHaveTextContent("Not set");
-      expect(sidebarWidget).not.toHaveTextContent("80/100");
-      expect(sidebarWidget).not.toHaveTextContent("PRIME");
+      expect(screen.queryByTestId("sidebar-readiness-widget")).not.toBeInTheDocument();
+      const heroReadiness = await screen.findByTestId("today-readiness-card");
+      expect(heroReadiness).toHaveTextContent(/No check-in yet/i);
+      expect(heroReadiness).not.toHaveTextContent("80/100");
+      expect(heroReadiness).not.toHaveTextContent("PRIME");
 
-      const logLink = screen.getByRole("link", { name: /Log check-in/i });
+      const logLink = screen.getByRole("link", { name: /Check in|Log check-in/i });
       expect(logLink).toBeInTheDocument();
-      expect(logLink.getAttribute("href")).toBe("/recovery");
+      expect(logLink.getAttribute("href")).toBe("/recover");
     });
 
-    it("Today card and Sidebar widget display computed score once check-in exists", () => {
+    it("Today readiness section displays computed score once check-in exists", () => {
       const mockReadiness = {
         readinessScore: 85,
         status: "Prime" as const,
@@ -258,7 +258,8 @@ describe("Lane B3 Requirements Suite", () => {
       );
 
       const todayCard = screen.getByTestId("today-readiness-card");
-      expect(todayCard).toHaveTextContent("Daily Readiness: 85% (Prime)");
+      expect(todayCard).toHaveTextContent(/85/);
+      expect(todayCard).toHaveTextContent(/Prime/i);
       expect(todayCard).not.toHaveTextContent("No check-in yet");
     });
   });

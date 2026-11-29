@@ -32,7 +32,8 @@ describe("Application Session Gate", () => {
     });
 
     render(<App />);
-    expect(screen.getByText(/INITIALIZING ATHLONIQ OS.../i)).toBeInTheDocument();
+    expect(screen.getByText(/Initializing AthlonIQ/i)).toBeInTheDocument();
+    expect(screen.queryByText(/INITIALIZING ATHLONIQ OS/i)).not.toBeInTheDocument();
   });
 
   it("gates application and renders redesigned SignInView cleanly when athlete is unauthenticated", async () => {
@@ -51,25 +52,38 @@ describe("Application Session Gate", () => {
     });
 
     render(<App />);
-    expect(screen.getByRole("heading", { level: 1, name: "AthlonIQ" })).toBeInTheDocument();
+    expect(screen.getByText("AthlonIQ")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Welcome back" })).toBeInTheDocument();
     expect(screen.getByText("Train with precision. Recover with clarity.")).toBeInTheDocument();
     expect(screen.queryByText(/ROW-LEVEL SECURITY GATEWAY/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/PostgreSQL Row-Level Security/i)).not.toBeInTheDocument();
 
-    const emailInput = screen.getByLabelText(/Email Address/i) as HTMLInputElement;
-    const passwordInput = screen.getByLabelText(/Password/i) as HTMLInputElement;
-    const signInTab = screen.getByRole("tab", { name: /^Sign In$/i });
-    const createTab = screen.getByRole("tab", { name: /^Create Account$/i });
-    const submitBtn = screen.getByRole("button", { name: /Sign In to AthlonIQ/i });
+    const emailInput = screen.getByLabelText(/Email address/i) as HTMLInputElement;
+    const passwordInput = screen.getByLabelText(/^Password$/i) as HTMLInputElement;
+    const createAccountBtn = screen.getByRole("button", { name: /^Create account$/i });
+    const forgotBtn = screen.getByRole("button", { name: /Forgot password\?/i });
+    const togglePasswordBtn = screen.getByRole("button", { name: /Show password/i });
+    const submitBtn = screen.getByRole("button", { name: /^Sign in$/i });
 
     expect(emailInput.className).toContain("min-h-[44px]");
     expect(passwordInput.className).toContain("min-h-[44px]");
-    expect(signInTab.className).toContain("min-h-[44px]");
-    expect(createTab.className).toContain("min-h-[44px]");
-    expect(submitBtn.className).toContain("min-h-[44px]");
+    expect(createAccountBtn.className).toContain("min-h-[44px]");
+    expect(forgotBtn.className).toContain("min-h-[44px]");
+    expect(togglePasswordBtn.className).toContain("min-h-[44px]");
+    expect(togglePasswordBtn).toHaveAttribute("aria-pressed", "false");
+    expect(passwordInput.type).toBe("password");
+    expect(submitBtn.className).toContain("min-h-[48px]");
 
     // Verify BrandMark AlphaWave SVG renders cleanly without raw hex attributes
     expect(document.querySelector('svg[viewBox="0 0 48 48"]')).not.toBeNull();
+
+    // Toggling Show / Hide password updates input type and aria-pressed cleanly
+    fireEvent.click(togglePasswordBtn);
+    expect(passwordInput.type).toBe("text");
+    expect(screen.getByRole("button", { name: /Hide password/i })).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    );
 
     // Typing into Email and Password fields updates input values cleanly without errors when webgl2 is unavailable
     fireEvent.change(emailInput, { target: { value: "athlete@domain.com" } });
@@ -77,9 +91,14 @@ describe("Application Session Gate", () => {
     expect(emailInput.value).toBe("athlete@domain.com");
     expect(passwordInput.value).toBe("strongpass123");
 
-    // Switching to Create Account tab keeps SignInView interactive without errors
-    fireEvent.click(createTab);
-    expect(screen.getByLabelText(/Athlete Name/i).className).toContain("min-h-[44px]");
+    // Switching to Create account updates heading, reveals Athlete name, hides Forgot password?, and toggles header link to Sign in
+    fireEvent.click(createAccountBtn);
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Create your account" })
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText(/Athlete name/i).className).toContain("min-h-[44px]");
+    expect(screen.queryByRole("button", { name: /Forgot password\?/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Sign in$/i }).className).toContain("min-h-[44px]");
 
     // Verify Dither graceful null fallback in JSDOM when webgl2 context returns null
     const { container } = render(<Dither />);
@@ -123,7 +142,8 @@ describe("Application Session Gate", () => {
     await act(async () => {
       render(<App />);
     });
-    expect(await screen.findByText(/Today Dashboard/i)).toBeInTheDocument();
-    expect(screen.getByText(/Readiness State/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Readiness/i, {}, { timeout: 6000 })).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "Primary navigation" })).toBeInTheDocument();
+    expect(screen.queryByText(/Readiness State/i)).not.toBeInTheDocument();
   });
 });

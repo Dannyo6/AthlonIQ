@@ -5,10 +5,10 @@
 
 export const BRAND_CONFIG = {
   name: "AthlonIQ",
-  tagline: "Personal AI Performance & Physique OS",
-  shortDesc: "Autonomous cybernetic loop synthesizing training, nutrition, biometrics, and recovery.",
+  tagline: "Personal Performance & Physique Ledger",
+  shortDesc: "Precision training, nutrition, biometrics, and recovery in one quiet ledger.",
   version: "0.1.0",
-  releasePhase: "Phase 1 (Core Identity, Onboarding & Deterministic OS)",
+  releasePhase: "Phase 1 (Core Identity & Training Ledger)",
   theme: {
     darkBg: "var(--color-bg)",
     cardBg: "var(--color-card)",
@@ -22,13 +22,11 @@ export const BRAND_CONFIG = {
     },
   },
   navItems: [
-    { id: "dashboard", label: "Today Dashboard", icon: "LayoutDashboard" },
-    { id: "nutrition", label: "Nutrition & Energy", icon: "Utensils" },
-    { id: "workouts", label: "Training & Equipment", icon: "Dumbbell" },
-    { id: "recovery", label: "Recovery & Readiness", icon: "Moon" },
-    { id: "progress", label: "Physique Analytics", icon: "TrendingUp" },
-    { id: "coach", label: "AI Performance Coach", icon: "Bot" },
-    { id: "profile", label: "Profile & Setup", icon: "User" },
+    { id: "today", label: "Today", icon: "LayoutDashboard" },
+    { id: "fuel", label: "Fuel", icon: "Utensils" },
+    { id: "train", label: "Train", icon: "Dumbbell" },
+    { id: "recover", label: "Recover", icon: "Moon" },
+    { id: "progress", label: "Progress", icon: "TrendingUp" },
   ],
   links: {
     docs: "/docs/ARCHITECTURE.md",

@@ -1198,13 +1198,47 @@
       );
     }
 
-    .signin-brand-anchor {
+    .signin-header-bar {
       position: relative;
       z-index: 2;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .signin-brand-anchor {
       display: inline-flex;
       align-items: center;
       gap: 10px;
-      align-self: flex-start;
+      flex-shrink: 0;
+    }
+
+    .header-switch-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--color-text-muted);
+      flex-shrink: 0;
+    }
+
+    .header-switch-btn {
+      min-height: 44px;
+      padding: 0 8px;
+      border: 0;
+      background: transparent;
+      color: var(--color-lime);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .header-switch-btn:hover {
+      color: var(--color-lime-hover);
+      text-decoration: underline;
     }
 
     .signin-center-slot {
@@ -2011,25 +2045,26 @@
         <p>Borderless Nocturnal Stage + ordered 8x8 Bayer Dither + center radial carbon scrim + top-left AlphaWave AthlonIQ anchor.</p>
       </div>
       <div class="desktop-frame">
-        <div class="signin-stage">
+        <div class="signin-stage js-auth-panel">
           <canvas class="dither-canvas-layer js-bayer-dither" aria-hidden="true"></canvas>
           <div class="auth-dither-vignette" aria-hidden="true"></div>
 
-          <div class="signin-brand-anchor">
-            <span class="js-brand-mark" style="width: 36px; height: 36px; display: inline-flex;"></span>
-            <span class="wordmark-text" style="font-size: 24px;">AthlonIQ</span>
-          </div>
+          <header class="signin-header-bar">
+            <div class="signin-brand-anchor">
+              <span class="js-brand-mark" style="width: 36px; height: 36px; display: inline-flex;"></span>
+              <span class="wordmark-text" style="font-size: 24px;">AthlonIQ</span>
+            </div>
+            <div class="header-switch-wrap">
+              <span class="js-auth-prompt">New here?</span>
+              <button type="button" class="header-switch-btn js-auth-switch" data-next-mode="signup">Create account</button>
+            </div>
+          </header>
 
           <div class="signin-center-slot">
-            <div class="signin-column js-auth-panel">
+            <div class="signin-column">
               <div>
                 <h1 class="signin-heading font-display js-auth-title">Welcome back</h1>
                 <p class="signin-subhead">Train with precision. Recover with clarity.</p>
-              </div>
-
-              <div class="auth-mode-toggle" role="tablist" aria-label="Authentication mode">
-                <button type="button" class="auth-mode-btn js-auth-mode" data-mode="signin" role="tab" aria-selected="true">Sign in</button>
-                <button type="button" class="auth-mode-btn js-auth-mode" data-mode="signup" role="tab" aria-selected="false">Create account</button>
               </div>
 
               <form class="auth-form" onsubmit="event.preventDefault();">
@@ -2039,7 +2074,7 @@
                 </div>
 
                 <div class="field-group">
-                  <label class="field-label" for="sd-email">Email</label>
+                  <label class="field-label" for="sd-email">Email address</label>
                   <input id="sd-email" name="email" type="email" autocomplete="email" placeholder="athlete@domain.com" class="surface-well-input tabular-nums" />
                 </div>
 
@@ -2049,7 +2084,7 @@
                     <button type="button" class="forgot-btn js-forgot-btn">Forgot password?</button>
                   </div>
                   <div class="surface-well-input-wrap">
-                    <input id="sd-password" name="password" type="password" autocomplete="current-password" value="••••••••••••" class="surface-well-input has-toggle js-pw-input" />
+                    <input id="sd-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" value="••••••••••••" class="surface-well-input has-toggle js-pw-input" />
                     <button type="button" class="eye-toggle-btn js-pw-toggle" aria-label="Show password" aria-pressed="false">
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>
                     </button>
@@ -2071,25 +2106,26 @@
         <p>Borderless nocturnal stage at 390px with compact top-left AlphaWave AthlonIQ anchor and zero horizontal overflow.</p>
       </div>
       <div class="mobile-frame">
-        <div class="signin-stage">
+        <div class="signin-stage js-auth-panel">
           <canvas class="dither-canvas-layer js-bayer-dither" aria-hidden="true"></canvas>
           <div class="auth-dither-vignette" aria-hidden="true"></div>
 
-          <div class="signin-brand-anchor">
-            <span class="js-brand-mark" style="width: 32px; height: 32px; display: inline-flex;"></span>
-            <span class="wordmark-text" style="font-size: 22px;">AthlonIQ</span>
-          </div>
+          <header class="signin-header-bar">
+            <div class="signin-brand-anchor">
+              <span class="js-brand-mark" style="width: 32px; height: 32px; display: inline-flex;"></span>
+              <span class="wordmark-text" style="font-size: 22px;">AthlonIQ</span>
+            </div>
+            <div class="header-switch-wrap">
+              <span class="js-auth-prompt">New here?</span>
+              <button type="button" class="header-switch-btn js-auth-switch" data-next-mode="signup">Create account</button>
+            </div>
+          </header>
 
           <div class="signin-center-slot">
-            <div class="signin-column js-auth-panel">
+            <div class="signin-column">
               <div>
                 <h1 class="signin-heading font-display js-auth-title">Welcome back</h1>
                 <p class="signin-subhead">Train with precision. Recover with clarity.</p>
-              </div>
-
-              <div class="auth-mode-toggle" role="tablist" aria-label="Authentication mode mobile">
-                <button type="button" class="auth-mode-btn js-auth-mode" data-mode="signin" role="tab" aria-selected="true">Sign in</button>
-                <button type="button" class="auth-mode-btn js-auth-mode" data-mode="signup" role="tab" aria-selected="false">Create account</button>
               </div>
 
               <form class="auth-form" onsubmit="event.preventDefault();">
@@ -2099,7 +2135,7 @@
                 </div>
 
                 <div class="field-group">
-                  <label class="field-label" for="sm-email">Email</label>
+                  <label class="field-label" for="sm-email">Email address</label>
                   <input id="sm-email" name="email" type="email" autocomplete="email" placeholder="athlete@domain.com" class="surface-well-input tabular-nums" />
                 </div>
 
@@ -2109,7 +2145,7 @@
                     <button type="button" class="forgot-btn js-forgot-btn">Forgot password?</button>
                   </div>
                   <div class="surface-well-input-wrap">
-                    <input id="sm-password" name="password" type="password" autocomplete="current-password" value="••••••••••••" class="surface-well-input has-toggle js-pw-input" />
+                    <input id="sm-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" value="••••••••••••" class="surface-well-input has-toggle js-pw-input" />
                     <button type="button" class="eye-toggle-btn js-pw-toggle" aria-label="Show password" aria-pressed="false">
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>
                     </button>
@@ -2214,27 +2250,28 @@
         }
       });
 
-      // 5. Sign-In / Create Account Toggle + Password Eye Toggle
+      // 5. Sign-In / Create Account Top Header Switch + Password Eye Toggle
       document.querySelectorAll(".js-auth-panel").forEach(function (panel) {
-        var modeBtns = panel.querySelectorAll(".js-auth-mode");
+        var switchBtn = panel.querySelector(".js-auth-switch");
+        var promptEl = panel.querySelector(".js-auth-prompt");
         var signupOnly = panel.querySelector(".js-signup-only");
         var forgotBtn = panel.querySelector(".js-forgot-btn");
         var pwInput = panel.querySelector(".js-pw-input");
         var title = panel.querySelector(".js-auth-title");
         var cta = panel.querySelector(".js-auth-cta");
-        modeBtns.forEach(function (btn) {
-          btn.addEventListener("click", function () {
-            var isSignup = btn.getAttribute("data-mode") === "signup";
-            modeBtns.forEach(function (b) {
-              b.setAttribute("aria-selected", String(b === btn));
-            });
+        if (switchBtn) {
+          switchBtn.addEventListener("click", function () {
+            var isSignup = switchBtn.getAttribute("data-next-mode") === "signup";
+            switchBtn.setAttribute("data-next-mode", isSignup ? "signin" : "signup");
+            switchBtn.textContent = isSignup ? "Sign in" : "Create account";
+            if (promptEl) promptEl.textContent = isSignup ? "Already have an account?" : "New here?";
             if (signupOnly) signupOnly.hidden = !isSignup;
             if (forgotBtn) forgotBtn.hidden = isSignup;
             if (pwInput) pwInput.setAttribute("autocomplete", isSignup ? "new-password" : "current-password");
             if (title) title.textContent = isSignup ? "Create your account" : "Welcome back";
             if (cta) cta.textContent = isSignup ? "Create account" : "Sign in";
           });
-        });
+        }
 
         var pwBtn = panel.querySelector(".js-pw-toggle");
         if (pwInput && pwBtn) {
