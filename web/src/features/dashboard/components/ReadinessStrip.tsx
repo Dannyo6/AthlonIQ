@@ -216,6 +216,7 @@ export const ReadinessStrip: React.FC<ReadinessStripProps> = ({
               </label>
               <input
                 id="readiness-sleep"
+                name="sleepHours"
                 type="number"
                 step="0.5"
                 min="0"
@@ -246,6 +247,7 @@ export const ReadinessStrip: React.FC<ReadinessStripProps> = ({
               </label>
               <select
                 id="readiness-quality"
+                name="sleepQuality"
                 value={qualityInput ?? ""}
                 onChange={(e) =>
                   setQualityInput(e.target.value === "" ? null : Number(e.target.value))
@@ -272,6 +274,7 @@ export const ReadinessStrip: React.FC<ReadinessStripProps> = ({
               </label>
               <select
                 id="readiness-soreness"
+                name="soreness"
                 value={sorenessInput ?? ""}
                 onChange={(e) =>
                   setSorenessInput(e.target.value === "" ? null : Number(e.target.value))
@@ -298,6 +301,7 @@ export const ReadinessStrip: React.FC<ReadinessStripProps> = ({
               </label>
               <select
                 id="readiness-fatigue"
+                name="fatigue"
                 value={fatigueInput ?? ""}
                 onChange={(e) =>
                   setFatigueInput(e.target.value === "" ? null : Number(e.target.value))

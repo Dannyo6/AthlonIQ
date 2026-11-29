@@ -36,6 +36,8 @@
     --color-white: #ffffff;
     --color-lime: #bef264;
     --color-emerald: #10b981;
+    --color-amber: #f59e0b;
+    --color-rose: #f43f5e;
     --color-scrollbar-hover: #2e343b;
     --color-hover-border: rgba(190, 242, 100, 0.35);
     --color-lime-border: rgba(190, 242, 100, 0.32);
@@ -50,8 +52,10 @@
     --color-focus-glow: rgba(190, 242, 100, 0.28);
     --color-auth-vignette: rgba(7, 8, 9, 0.88);
     --color-auth-vignette-mid: rgba(7, 8, 9, 0.52);
-    --color-ambient-vignette: rgba(7, 8, 9, 0.72);
-    --color-ambient-vignette-edge: rgba(7, 8, 9, 0.44);
+    --color-sheen-strong: rgba(255, 255, 255, 0.25);
+    --color-sheen-subtle: rgba(255, 255, 255, 0.14);
+    --color-lime-glow: rgba(190, 242, 100, 0.28);
+    --color-emerald-glow: rgba(16, 185, 129, 0.25);
     --color-autofill-bg: #0a0b0d;
     --color-autofill-border: rgba(255, 255, 255, 0.14);
     --bg-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
@@ -186,11 +190,52 @@
   animation: athloniq-enter var(--motion-enter) var(--motion-ease) both;
 }
 
+@keyframes athloniq-slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.motion-slide-down {
+  animation: athloniq-slide-down var(--motion-state) var(--motion-ease) both;
+}
+
 .motion-exit {
   animation: athloniq-exit var(--motion-exit) var(--motion-ease-exit) both;
 }
 
-.stagger-enter > *:nth-child(-n+6) {
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.btn-sheen-lime {
+  box-shadow: inset 0 1px 0 0 var(--color-sheen-strong), 0 0 24px -4px var(--color-lime-glow);
+}
+
+.btn-sheen-emerald {
+  box-shadow: inset 0 1px 0 0 var(--color-sheen-subtle), 0 0 24px -4px var(--color-emerald-glow);
+}
+
+.btn-sheen-subtle {
+  box-shadow: inset 0 1px 0 0 var(--color-surface-sheen);
+}
+
+.badge-inset {
+  box-shadow: inset 0 1px 0 0 var(--color-sheen-subtle);
+}
+
+.stagger-enter > *:nth-child(-n+6),
+.stagger-enter > *:nth-child(7) {
   animation: athloniq-enter var(--motion-enter) var(--motion-ease) both;
 }
 
@@ -218,21 +263,23 @@
   animation-delay: 200ms;
 }
 
-/* One-shot SVG chart draw-in utility */
+.stagger-enter > *:nth-child(7) {
+  animation-delay: 240ms;
+}
+
+/* One-shot SVG chart clip-path reveal (preserves stroke-dasharray without snapping) */
 @keyframes athloniq-chart-draw {
   from {
-    stroke-dashoffset: var(--chart-length, 400);
-    opacity: 0.25;
+    clip-path: inset(0 100% 0 0);
+    opacity: 0.35;
   }
   to {
-    stroke-dashoffset: 0;
+    clip-path: inset(0 0 0 0);
     opacity: 1;
   }
 }
 
 .chart-draw {
-  stroke-dasharray: var(--chart-length, 400);
-  stroke-dashoffset: 0;
   animation: athloniq-chart-draw var(--motion-enter) var(--motion-ease) 1 both;
 }
 
@@ -245,21 +292,12 @@
   animation: athloniq-enter var(--motion-enter) var(--motion-ease) both;
 }
 
-/* Calm carbon-obsidian radial vignettes over root WebGL2 dither canvas */
+/* Calm carbon-obsidian radial vignette over /signin WebGL2 dither canvas */
 .auth-dither-vignette {
   background: radial-gradient(
     ellipse 62% 58% at 50% 48%,
     var(--color-auth-vignette) 0%,
     var(--color-auth-vignette-mid) 56%,
-    transparent 100%
-  );
-}
-
-.ambient-dither-vignette {
-  background: radial-gradient(
-    ellipse 76% 68% at 50% 44%,
-    var(--color-ambient-vignette) 0%,
-    var(--color-ambient-vignette-edge) 72%,
     transparent 100%
   );
 }
@@ -299,11 +337,17 @@ input:-webkit-autofill:active {
   position: relative;
 }
 
+.card-spotlight > * {
+  position: relative;
+  z-index: 1;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .card-spotlight::before {
     content: "";
     position: absolute;
     inset: 0;
+    z-index: 0;
     border-radius: inherit;
     pointer-events: none;
     opacity: 0;
@@ -381,11 +425,13 @@ input:-webkit-autofill:active {
   }
 
   .motion-enter,
+  .motion-slide-down,
   .motion-exit,
   .stagger-enter > *,
   .chart-draw,
   .animate-pulse,
   .animate-bounce,
+  .animate-ping,
   .animate-spin {
     animation: none !important;
     transform: none !important;

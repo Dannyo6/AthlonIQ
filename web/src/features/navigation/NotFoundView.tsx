@@ -8,7 +8,7 @@ export const NotFoundView: React.FC = () => {
   }, []);
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-[60vh] text-center p-6 animate-in fade-in duration-300">
+    <div className="flex flex-col items-center justify-center min-h-[60vh] text-center p-6 motion-enter">
       <div className="max-w-md w-full bg-athloniq-card border border-white/[0.08] rounded-3xl p-8 shadow-2xl space-y-6 relative overflow-hidden">
         {/* Ambient background glow */}
         <div className="absolute -top-12 -right-12 w-36 h-36 bg-athloniq-lime/10 rounded-full blur-2xl pointer-events-none" />

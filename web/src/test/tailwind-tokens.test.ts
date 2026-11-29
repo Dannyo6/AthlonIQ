@@ -238,4 +238,46 @@ describe("Tailwind Token, Hex & Default Lime Enforcement (UI-4)", () => {
     );
     expect(otherCssViolations.map((v) => v.match)).toEqual(["#BEF264", "rgba("]);
   });
+
+  it("forbids off-brand colors (purple/violet/orange/red/bg-slate/bg-zinc/bg-black), raw rgba/hex, and UI emojis in non-test TS/TSX files", () => {
+    const offBrandTokenPattern =
+      /\b(?:purple|violet|orange|red)-\d{2,3}\b|\bbg-(?:slate|zinc)-\d{2,3}\b|\bbg-black\b|glow\s*=\s*["']violet["']|variant\s*=\s*["']violet["']/g;
+    const rawHexOrRgbaPattern = /\brgba?\s*\(|#([0-9a-fA-F]{3,8})\b/g;
+    const emojiPattern = /[\uD83C-\uDBFF][\uDC00-\uDFFF]/g;
+
+    const tsModules = import.meta.glob<string>(["../**/*.ts", "../**/*.tsx"], {
+      query: "?raw",
+      import: "default",
+      eager: true,
+    });
+
+    const violations: string[] = [];
+
+    for (const [modulePath, content] of Object.entries(tsModules)) {
+      const cleanPath = modulePath.replace(/^\.\.\//, "src/");
+      if (cleanPath.includes("/test/") || cleanPath.includes(".test.")) continue;
+      const allowManifestHex = cleanPath === "src/config/pwaConfig.ts";
+
+      const lines = content.split("\n");
+      lines.forEach((line, idx) => {
+        const lineNum = idx + 1;
+
+        for (const match of line.matchAll(offBrandTokenPattern)) {
+          violations.push(`${cleanPath}:${lineNum} off-brand token "${match[0]}"`);
+        }
+
+        if (!allowManifestHex) {
+          for (const match of line.matchAll(rawHexOrRgbaPattern)) {
+            violations.push(`${cleanPath}:${lineNum} raw hex/rgba literal "${match[0]}"`);
+          }
+        }
+
+        for (const match of line.matchAll(emojiPattern)) {
+          violations.push(`${cleanPath}:${lineNum} UI emoji "${match[0]}"`);
+        }
+      });
+    }
+
+    expect(violations).toEqual([]);
+  });
 });

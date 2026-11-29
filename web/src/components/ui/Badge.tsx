@@ -5,7 +5,7 @@ import type { DisplayBadge, Provenance } from "@/types";
 export type ProvenanceType = Provenance | DisplayBadge;
 
 interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
-  variant?: "lime" | "emerald" | "violet" | "amber" | "rose" | "neutral";
+  variant?: "lime" | "emerald" | "amber" | "rose" | "neutral";
 }
 
 export const Badge: React.FC<BadgeProps> = ({
@@ -15,12 +15,11 @@ export const Badge: React.FC<BadgeProps> = ({
   ...props
 }) => {
   const variantStyles = {
-    lime: "bg-athloniq-lime/15 text-athloniq-lime border-athloniq-lime/30 shadow-[inset_0_1px_0_0_rgba(190,242,100,0.15)]",
-    emerald: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30 shadow-[inset_0_1px_0_0_rgba(16,185,129,0.15)]",
-    violet: "bg-purple-500/15 text-purple-300 border-purple-500/30 shadow-[inset_0_1px_0_0_rgba(168,85,247,0.15)]",
-    amber: "bg-amber-500/15 text-amber-300 border-amber-500/30 shadow-[inset_0_1px_0_0_rgba(245,158,11,0.15)]",
-    rose: "bg-rose-500/15 text-rose-300 border-rose-500/30 shadow-[inset_0_1px_0_0_rgba(244,63,94,0.15)]",
-    neutral: "bg-zinc-800/80 text-zinc-300 border-white/[0.08] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]",
+    lime: "bg-athloniq-lime/15 text-athloniq-lime border-athloniq-lime/30 badge-inset",
+    emerald: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30 badge-inset",
+    amber: "bg-amber-500/15 text-amber-300 border-amber-500/30 badge-inset",
+    rose: "bg-rose-500/15 text-rose-300 border-rose-500/30 badge-inset",
+    neutral: "bg-athloniq-surface text-slate-300 border-white/[0.08] btn-sheen-subtle",
   }[variant];
 
   return (
@@ -66,7 +65,7 @@ export const ProvenanceBadge: React.FC<ProvenanceBadgeProps> = ({
     },
     awaiting_onboarding: {
       label: "AWAITING ONBOARDING",
-      style: "bg-zinc-800/80 text-zinc-400 border-zinc-700/60",
+      style: "bg-athloniq-surface text-slate-400 border-athloniq-border-alt",
     },
     unconfirmed_equipment: {
       label: "UNCONFIRMED EQUIPMENT",
@@ -74,13 +73,13 @@ export const ProvenanceBadge: React.FC<ProvenanceBadgeProps> = ({
     },
     ai_estimated: {
       label: "AI ESTIMATED",
-      style: "bg-purple-500/15 text-purple-300 border-purple-500/40",
+      style: "bg-amber-500/15 text-amber-300 border-amber-500/40",
     },
   };
 
   const current = config[provenance] || {
     label: provenance.replace(/_/g, " ").toUpperCase(),
-    style: "bg-zinc-800/80 text-zinc-400 border-zinc-700/60",
+    style: "bg-athloniq-surface text-slate-400 border-athloniq-border-alt",
   };
 
   return (
@@ -110,7 +109,7 @@ const PROVENANCE_COPY: Record<string, { label: string; dotClass: string }> = {
   verified_reference: { label: "Verified reference", dotClass: "bg-emerald-400" },
   calculated_estimate: { label: "Calculated from your logs", dotClass: "bg-athloniq-lime" },
   provisional_default: { label: "Initial baseline estimate", dotClass: "bg-amber-400" },
-  awaiting_onboarding: { label: "Setup incomplete", dotClass: "bg-slate-400" },
+  awaiting_onboarding: { label: "Setup incomplete", dotClass: "bg-white/40" },
   unconfirmed_equipment: { label: "Equipment unconfirmed", dotClass: "bg-amber-400" },
   ai_estimated: { label: "AI estimate (needs review)", dotClass: "bg-amber-400" },
 };
@@ -122,7 +121,7 @@ export const ProvenanceDot: React.FC<ProvenanceDotProps> = ({
 }) => {
   const entry = PROVENANCE_COPY[provenance] || {
     label: provenance.replace(/_/g, " "),
-    dotClass: "bg-slate-400",
+    dotClass: "bg-white/40",
   };
 
   if (compact) {

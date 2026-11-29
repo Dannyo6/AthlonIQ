@@ -192,7 +192,7 @@ const AppShell: React.FC = () => {
 
       {/* Re-auth Expired Session Modal */}
       {reAuthRequired && (
-        <div className="fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in">
+        <div className="fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-athloniq-dark/85 backdrop-blur-md motion-enter">
           <div className="max-w-md w-full bg-athloniq-card border border-amber-500/40 rounded-2xl p-6 shadow-2xl text-center space-y-4">
             <div className="h-12 w-12 rounded-xl bg-amber-500/10 text-amber-400 mx-auto flex items-center justify-center border border-amber-500/20">
               <ShieldAlert className="h-6 w-6" />
@@ -223,7 +223,7 @@ const AppShell: React.FC = () => {
 
       {/* Legacy localStorage Migration Modal */}
       {legacyImportAvailable && legacyImportCounts && (
-        <div className="fixed inset-0 z-[9990] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-in fade-in">
+        <div className="fixed inset-0 z-[9990] flex items-center justify-center p-4 bg-athloniq-dark/80 backdrop-blur-sm motion-enter">
           <div className="max-w-md w-full bg-athloniq-card border border-athloniq-lime/40 rounded-2xl p-6 shadow-2xl space-y-4">
             <div className="flex items-start gap-3">
               <div className="h-10 w-10 rounded-xl bg-athloniq-lime/10 text-athloniq-lime flex items-center justify-center border border-athloniq-lime/20 shrink-0">
@@ -235,15 +235,15 @@ const AppShell: React.FC = () => {
                   We detected previous local session data stored in this browser:
                 </p>
                 <div className="mt-2.5 grid grid-cols-3 gap-2 text-center">
-                  <div className="bg-black/30 p-2 rounded-lg border border-white/[0.06]">
+                  <div className="bg-athloniq-well/90 p-2 rounded-lg border border-white/[0.06]">
                     <div className="text-sm font-bold text-athloniq-emerald tabular-nums">{legacyImportCounts.food}</div>
                     <div className="text-[10px] text-slate-400">Foods</div>
                   </div>
-                  <div className="bg-black/30 p-2 rounded-lg border border-white/[0.06]">
+                  <div className="bg-athloniq-well/90 p-2 rounded-lg border border-white/[0.06]">
                     <div className="text-sm font-bold text-athloniq-emerald tabular-nums">{legacyImportCounts.workouts}</div>
                     <div className="text-[10px] text-slate-400">Workouts</div>
                   </div>
-                  <div className="bg-black/30 p-2 rounded-lg border border-white/[0.06]">
+                  <div className="bg-athloniq-well/90 p-2 rounded-lg border border-white/[0.06]">
                     <div className="text-sm font-bold text-athloniq-emerald tabular-nums">{legacyImportCounts.metrics}</div>
                     <div className="text-[10px] text-slate-400">Metrics</div>
                   </div>
@@ -275,14 +275,14 @@ const AppShell: React.FC = () => {
 
       {/* Auth Toast Notification */}
       {authToast && (
-        <div className="fixed top-4 right-4 left-4 md:left-auto md:max-w-md z-[9999] animate-in fade-in slide-in-from-top-3 duration-200">
+        <div className="fixed top-4 right-4 left-4 md:left-auto md:max-w-md z-[9999] motion-slide-down">
           <div
             className={`flex items-center justify-between gap-3 px-4 py-3 rounded-xl border shadow-2xl backdrop-blur-md ${
               authToast.type === "success"
-                ? "bg-slate-900/95 border-athloniq-emerald/40 text-athloniq-emerald shadow-[0_0_20px_rgba(16,185,129,0.15)]"
+                ? "bg-athloniq-card/95 border-athloniq-emerald/40 text-athloniq-emerald shadow-glow-emerald"
                 : authToast.type === "warning"
-                ? "bg-slate-900/95 border-amber-500/40 text-amber-300 shadow-[0_0_20px_rgba(245,158,11,0.15)]"
-                : "bg-slate-900/95 border-athloniq-lime/40 text-athloniq-lime shadow-[0_0_20px_rgba(190,242,100,0.15)]"
+                ? "bg-athloniq-card/95 border-amber-500/40 text-amber-300 shadow-surface"
+                : "bg-athloniq-card/95 border-athloniq-lime/40 text-athloniq-lime shadow-glow-lime"
             }`}
           >
             <div className="flex items-center gap-2.5 min-w-0">
@@ -304,14 +304,14 @@ const AppShell: React.FC = () => {
 
       {/* Floating System Toast Notification */}
       {toast && (
-        <div className="fixed top-4 right-4 left-4 md:left-auto md:max-w-md z-[9999] animate-in fade-in slide-in-from-top-3 duration-200">
+        <div className="fixed top-4 right-4 left-4 md:left-auto md:max-w-md z-[9999] motion-slide-down">
           <div
             className={`flex items-center justify-between gap-3 px-4 py-3 rounded-xl border shadow-2xl backdrop-blur-md ${
               toast.type === "success"
-                ? "bg-slate-900/95 border-athloniq-emerald/40 text-athloniq-emerald shadow-[0_0_20px_rgba(16,185,129,0.15)]"
+                ? "bg-athloniq-card/95 border-athloniq-emerald/40 text-athloniq-emerald shadow-glow-emerald"
                 : toast.type === "warning"
-                ? "bg-slate-900/95 border-amber-500/40 text-amber-300 shadow-[0_0_20px_rgba(245,158,11,0.15)]"
-                : "bg-slate-900/95 border-athloniq-lime/40 text-athloniq-lime shadow-[0_0_20px_rgba(190,242,100,0.15)]"
+                ? "bg-athloniq-card/95 border-amber-500/40 text-amber-300 shadow-surface"
+                : "bg-athloniq-card/95 border-athloniq-lime/40 text-athloniq-lime shadow-glow-lime"
             }`}
           >
             <div className="flex items-center gap-2.5 min-w-0">
@@ -512,7 +512,7 @@ const AppShell: React.FC = () => {
                   </span>
                 </div>
                 <div className="flex items-center gap-2 mb-1.5">
-                  <div className="flex-1 h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                  <div className="flex-1 h-1.5 rounded-full bg-athloniq-surface overflow-hidden">
                     <div
                       className="h-full bg-athloniq-lime rounded-full transition-all duration-500"
                       style={{ width: `${Math.min(100, Math.max(10, readiness.readinessScore))}%` }}
@@ -707,7 +707,7 @@ const AppShell: React.FC = () => {
       <main className="flex-1 min-w-0 max-w-[1280px] mx-auto w-full px-4 sm:px-6 lg:px-8 py-5 lg:py-6 pb-28 md:pb-10">
         {/* Prominent Demo Mode Banner */}
         {demoEnabled && isDemoFixtureActive && (
-          <div className="mb-6 px-4 py-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-3 text-amber-300 animate-in fade-in">
+          <div className="mb-6 px-4 py-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-3 text-amber-300 motion-enter">
             <div className="flex items-center gap-2.5 min-w-0">
               <AlertTriangle className="h-4 w-4 shrink-0 text-amber-400" />
               <div className="text-xs">
@@ -813,33 +813,38 @@ const EnsureRouter: React.FC<{ children: React.ReactNode }> = ({ children }) => 
 
 export const App: React.FC = () => {
   const { session, loading } = useAuth();
-  const backdropMode = session && !loading ? "ambient" : "hero";
 
-  return (
-    <>
-      <DitherBackdrop mode={backdropMode} />
-      {loading ? (
-        <div className="min-h-screen text-slate-100 flex flex-col items-center justify-center p-6 relative z-10">
-          <div className="flex flex-col items-center space-y-4 animate-in fade-in duration-300">
-            <BrandMark size="lg" />
-            <div className="flex items-center gap-2 text-xs font-mono text-slate-400 tracking-wider">
-              <RefreshCw className="h-3.5 w-3.5 animate-spin text-athloniq-lime" />
-              <span>INITIALIZING ATHLONIQ OS...</span>
-            </div>
+  if (loading) {
+    return (
+      <div className="min-h-screen text-slate-100 flex flex-col items-center justify-center p-6 relative z-10">
+        <div className="flex flex-col items-center space-y-4 motion-enter">
+          <BrandMark size="lg" />
+          <div className="flex items-center gap-2 text-xs font-mono text-slate-400 tracking-wider">
+            <RefreshCw className="h-3.5 w-3.5 animate-spin text-athloniq-lime" />
+            <span>INITIALIZING ATHLONIQ OS...</span>
           </div>
         </div>
-      ) : !session ? (
+      </div>
+    );
+  }
+
+  if (!session) {
+    return (
+      <>
+        <DitherBackdrop />
         <SignInView />
-      ) : (
-        <EnsureAthloniqProvider>
-          <EnsureRouter>
-            <UnsavedWorkProvider>
-              <AppShell />
-            </UnsavedWorkProvider>
-          </EnsureRouter>
-        </EnsureAthloniqProvider>
-      )}
-    </>
+      </>
+    );
+  }
+
+  return (
+    <EnsureAthloniqProvider>
+      <EnsureRouter>
+        <UnsavedWorkProvider>
+          <AppShell />
+        </UnsavedWorkProvider>
+      </EnsureRouter>
+    </EnsureAthloniqProvider>
   );
 };
 

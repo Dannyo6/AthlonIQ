@@ -73,9 +73,9 @@ export const NutritionDateNav: React.FC<NutritionDateNavProps> = ({
             type="button"
             variant="secondary"
             onClick={onOpenPhotoModal}
-            className="min-h-[44px] border-purple-500/40 text-purple-300 hover:border-purple-400 hover:text-white bg-purple-500/10 gap-1.5"
+            className="min-h-[44px] border-athloniq-lime/40 text-athloniq-lime hover:border-athloniq-lime hover:text-white bg-athloniq-lime/10 gap-1.5"
           >
-            <Camera className="h-4 w-4 text-purple-400" />
+            <Camera className="h-4 w-4 text-athloniq-lime" />
             <span>Analyze Photo</span>
           </Button>
           <Button

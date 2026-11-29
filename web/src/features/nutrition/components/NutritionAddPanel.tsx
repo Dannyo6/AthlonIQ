@@ -127,9 +127,9 @@ export const NutritionAddPanel: React.FC<NutritionAddPanelProps> = ({
           type="button"
           variant="secondary"
           onClick={onOpenPhotoModal}
-          className="min-h-[44px] border-purple-500/40 text-purple-300 hover:border-purple-400 hover:text-white bg-purple-500/10 shrink-0 gap-2"
+          className="min-h-[44px] border-athloniq-lime/40 text-athloniq-lime hover:border-athloniq-lime hover:text-white bg-athloniq-lime/10 shrink-0 gap-2"
         >
-          <Camera className="h-4 w-4 text-purple-400" />
+          <Camera className="h-4 w-4 text-athloniq-lime" />
           Analyze Photo
         </Button>
       </div>
@@ -194,7 +194,7 @@ export const NutritionAddPanel: React.FC<NutritionAddPanelProps> = ({
               <div className="text-slate-400">carbs</div>
             </div>
             <div className="p-2 rounded-lg bg-athloniq-surface">
-              <div className="text-purple-400 font-bold tabular-nums">
+              <div className="text-slate-200 font-bold tabular-nums">
                 {Math.round(selectedFood.fat_g * effectiveQty * 10) / 10}g
               </div>
               <div className="text-slate-400">fat</div>

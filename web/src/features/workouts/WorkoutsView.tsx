@@ -77,14 +77,20 @@ export const WorkoutsView: React.FC<WorkoutsViewProps> = ({ now }) => {
 
   // Equipment lock validation
   const unconfirmedEquipment = equipment.filter((i) => !i.isConfirmed);
-  const isEquipmentLocked =
-    !profile.equipmentConfirmed ||
-    unconfirmedEquipment.length > 0 ||
+  const needsConfirmation = !profile.equipmentConfirmed || unconfirmedEquipment.length > 0;
+  const missingLoadIncrement =
+    !needsConfirmation &&
     equipment.some(
       (e) =>
         e.itemKey === "free_weights_70kg" &&
         (e.maxLoadKg === null || e.minIncrementKg === null)
     );
+  const isEquipmentLocked = needsConfirmation || missingLoadIncrement;
+  const equipmentLockReason: "unconfirmed" | "missing_increment" | null = needsConfirmation
+    ? "unconfirmed"
+    : missingLoadIncrement
+    ? "missing_increment"
+    : null;
 
   // Rest timer interval logic
   useEffect(() => {
@@ -245,8 +251,11 @@ export const WorkoutsView: React.FC<WorkoutsViewProps> = ({ now }) => {
         )}
       </div>
 
-      {/* 1. Equipment-confirmation banner when unconfirmed */}
-      <WorkoutEquipmentBanner isEquipmentLocked={isEquipmentLocked} />
+      {/* 1. Equipment-confirmation / load-increment banner */}
+      <WorkoutEquipmentBanner
+        isEquipmentLocked={isEquipmentLocked}
+        lockReason={equipmentLockReason}
+      />
 
       {/* View Tabs */}
       <div className="flex items-center gap-2 border-b border-athloniq-border pb-2 overflow-x-auto">

@@ -42,7 +42,7 @@ export const ActivityWeeklySummary: React.FC<ActivityWeeklySummaryProps> = ({
       label: "Other",
       count: weeklyCounts.other,
       sub: "sessions this week",
-      color: "text-purple-400",
+      color: "text-slate-300",
     },
   ];
 

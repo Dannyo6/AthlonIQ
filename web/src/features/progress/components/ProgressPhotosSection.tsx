@@ -123,8 +123,8 @@ export const ProgressPhotosSection: React.FC<ProgressPhotosSectionProps> = ({
         <Badge variant="lime">PRIVATE STORAGE</Badge>
       </div>
 
-      <div className="p-3.5 rounded-xl bg-purple-500/10 border border-purple-500/30 flex items-start gap-2.5 text-xs text-purple-200 leading-relaxed">
-        <Info className="h-4 w-4 text-purple-400 shrink-0 mt-0.5" aria-hidden="true" />
+      <div className="p-3.5 rounded-xl bg-athloniq-surface border border-athloniq-border flex items-start gap-2.5 text-xs text-slate-300 leading-relaxed">
+        <Info className="h-4 w-4 text-athloniq-lime shrink-0 mt-0.5" aria-hidden="true" />
         <div>
           <span className="font-bold text-white">Visual Progress Reference Only: </span>
           Body-fat percentage and lean muscle mass cannot be accurately calculated from ordinary
@@ -395,7 +395,7 @@ export const ProgressPhotosSection: React.FC<ProgressPhotosSectionProps> = ({
                 type="button"
                 aria-label={`Delete progress photo from ${photo.loggedDate}`}
                 onClick={() => onDeletePhoto(photo.id)}
-                className="absolute top-4 right-4 min-h-[44px] min-w-[44px] flex items-center justify-center p-1.5 rounded-lg bg-slate-950/80 text-slate-400 hover:text-rose-400 transition-colors"
+                className="absolute top-4 right-4 min-h-[44px] min-w-[44px] flex items-center justify-center p-1.5 rounded-lg bg-athloniq-dark/85 text-slate-400 hover:text-rose-400 transition-colors"
                 title="Delete photo record"
               >
                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />

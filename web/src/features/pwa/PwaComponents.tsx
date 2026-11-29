@@ -25,8 +25,8 @@ export const PwaUpdateBanner: React.FC<PwaUpdateBannerProps> = ({
   if (!needRefresh) return null;
 
   return (
-    <div className="fixed top-4 left-4 right-4 md:left-auto md:right-6 md:max-w-md z-[10000] animate-in fade-in slide-in-from-top-4 duration-300">
-      <div className="bg-athloniq-card border border-athloniq-lime/40 rounded-2xl p-4 shadow-[0_0_30px_rgba(163,230,53,0.2)] backdrop-blur-xl flex flex-col gap-3">
+    <div className="fixed top-4 left-4 right-4 md:left-auto md:right-6 md:max-w-md z-[10000] motion-slide-down">
+      <div className="bg-athloniq-card border border-athloniq-lime/40 rounded-2xl p-4 shadow-glow-lime backdrop-blur-xl flex flex-col gap-3">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="h-9 w-9 rounded-xl bg-athloniq-lime/10 border border-athloniq-lime/30 flex items-center justify-center text-athloniq-lime shrink-0">
@@ -108,7 +108,7 @@ export const PwaInstallCard: React.FC<PwaInstallCardProps> = ({
 }) => {
   if (isInstalled) {
     return (
-      <div className="rounded-2xl bg-athloniq-card p-4 border border-white/[0.08] flex items-center justify-between gap-3 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]">
+      <div className="rounded-2xl bg-athloniq-card p-4 border border-white/[0.08] flex items-center justify-between gap-3 btn-sheen-subtle">
         <div className="flex items-center gap-3">
           <div className="h-10 w-10 rounded-xl bg-athloniq-lime/10 border border-athloniq-lime/20 text-athloniq-lime flex items-center justify-center">
             <CheckCircle2 className="h-5 w-5" />
@@ -129,7 +129,7 @@ export const PwaInstallCard: React.FC<PwaInstallCardProps> = ({
 
   if (canInstall) {
     return (
-      <div className="rounded-2xl bg-athloniq-card p-4 border border-athloniq-lime/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-[0_0_20px_rgba(163,230,53,0.1)]">
+      <div className="rounded-2xl bg-athloniq-card p-4 border border-athloniq-lime/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-glow-lime">
         <div className="flex items-center gap-3">
           <div className="h-10 w-10 rounded-xl bg-athloniq-lime text-slate-950 font-black text-sm flex items-center justify-center shadow-glow-lime">
             AQ
@@ -196,7 +196,7 @@ export const PwaOfflineEmptyState: React.FC<PwaOfflineEmptyStateProps> = ({ feat
           You are currently offline. {featureName} connects dynamically to cloud intelligence and cannot run disconnected. Offline meal syncing and offline AI are not supported.
         </p>
       </div>
-      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/40 border border-white/[0.08] text-[11px] text-slate-400">
+      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-athloniq-well border border-white/[0.08] text-[11px] text-slate-400">
         <AlertTriangle className="h-3 w-3 text-amber-400" />
         <span>Connect to Wi-Fi or cellular data to resume</span>
       </div>

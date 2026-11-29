@@ -234,7 +234,7 @@ export const CoachWeeklyReviewPanel: React.FC<CoachWeeklyReviewPanelProps> = ({
             <Card className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-athloniq-border pb-3">
                 <h4 className="text-sm font-bold text-white flex items-center gap-2">
-                  <Dumbbell className="h-4 w-4 text-purple-400 shrink-0" aria-hidden="true" />
+                  <Dumbbell className="h-4 w-4 text-athloniq-lime shrink-0" aria-hidden="true" />
                   <span>Training &amp; Sports Load (Gym, Badminton, Run)</span>
                 </h4>
                 <span className="text-xs text-slate-400 font-mono tabular-nums">

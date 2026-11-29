@@ -247,6 +247,7 @@ export const SignInView: React.FC = () => {
                   />
                   <input
                     id="signin-fullname"
+                    name="fullName"
                     type="text"
                     autoComplete="name"
                     value={fullName}
@@ -274,6 +275,7 @@ export const SignInView: React.FC = () => {
                 />
                 <input
                   id="signin-email"
+                  name="email"
                   type="email"
                   autoComplete="email"
                   value={email}
@@ -317,6 +319,7 @@ export const SignInView: React.FC = () => {
                   />
                   <input
                     id="signin-password"
+                    name="password"
                     type="password"
                     autoComplete={mode === "signin" ? "current-password" : "new-password"}
                     value={password}

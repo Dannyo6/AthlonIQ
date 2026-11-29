@@ -60,7 +60,7 @@ export const CoachMessageList: React.FC<CoachMessageListProps> = ({
               className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 ${
                 msg.sender === "athlete"
                   ? "bg-athloniq-lime/20 text-athloniq-lime border border-athloniq-lime/40"
-                  : "bg-purple-500/20 text-purple-300 border border-purple-500/40"
+                  : "bg-emerald-500/15 text-emerald-300 border border-emerald-500/35"
               }`}
               aria-hidden="true"
             >
@@ -132,7 +132,7 @@ export const CoachMessageList: React.FC<CoachMessageListProps> = ({
 
                     {msg.recommendations && msg.recommendations.length > 0 && (
                       <div className="p-2.5 rounded-xl bg-athloniq-surface border border-athloniq-border-alt text-slate-200">
-                        <div className="font-bold uppercase tracking-wider text-[10px] text-purple-300 flex items-center gap-1.5 mb-1">
+                        <div className="font-bold uppercase tracking-wider text-[10px] text-athloniq-lime flex items-center gap-1.5 mb-1">
                           <Compass className="h-3 w-3" aria-hidden="true" />
                           <span>Coach Recommendations</span>
                         </div>
@@ -223,7 +223,7 @@ export const CoachMessageList: React.FC<CoachMessageListProps> = ({
       {isLoading && (
         <div className="flex items-center gap-3">
           <div
-            className="h-9 w-9 rounded-xl bg-purple-500/20 text-purple-300 border border-purple-500/40 flex items-center justify-center animate-pulse shrink-0"
+            className="h-9 w-9 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 flex items-center justify-center animate-pulse shrink-0"
             aria-hidden="true"
           >
             <Bot className="h-4 w-4" />

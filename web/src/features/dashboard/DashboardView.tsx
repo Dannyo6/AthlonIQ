@@ -170,7 +170,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
     <div className="space-y-3.5 sm:space-y-4 max-w-[1280px] w-full mx-auto">
       {/* Onboarding & Equipment Action Notice (single-row bar on md+) */}
       {(!profile.onboardingCompleted || !profile.equipmentConfirmed) && (
-        <div className="surface-elevated relative overflow-hidden rounded-2xl border-athloniq-lime/45 px-4 py-3 shadow-glow-lime animate-in fade-in">
+        <div className="surface-elevated relative overflow-hidden rounded-2xl border-athloniq-lime/45 px-4 py-3 shadow-glow-lime motion-enter">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <div className="p-2 rounded-xl bg-athloniq-lime text-slate-950 shrink-0">
@@ -220,7 +220,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
         <div
           role="status"
           aria-live="polite"
-          className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-semibold flex items-center gap-2 animate-in fade-in"
+          className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-semibold flex items-center gap-2 motion-enter"
         >
           <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" aria-hidden="true" />
           <span>{appliedTargetNotice}</span>

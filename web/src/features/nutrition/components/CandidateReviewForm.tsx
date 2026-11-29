@@ -129,9 +129,9 @@ export const CandidateReviewForm: React.FC<CandidateReviewFormProps> = ({
   return (
     <div className="space-y-6">
       {/* Guardrail Banner */}
-      <div className="p-4 rounded-2xl bg-purple-500/10 border border-purple-500/30 text-purple-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-start gap-3">
-          <ShieldCheck className="h-5 w-5 text-purple-400 shrink-0 mt-0.5" />
+          <ShieldCheck className="h-5 w-5 text-amber-400 shrink-0 mt-0.5" />
           <div>
             <div className="text-sm font-bold text-white flex items-center gap-2">
               <span>AthlonIQ Vision Guardrail Active</span>
@@ -139,13 +139,13 @@ export const CandidateReviewForm: React.FC<CandidateReviewFormProps> = ({
               {isDemo && (
                 <span
                   data-testid="demo-sample-badge"
-                  className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30 font-semibold"
+                  className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-athloniq-lime/15 text-athloniq-lime border border-athloniq-lime/30 font-semibold"
                 >
                   DEMO SAMPLES
                 </span>
               )}
             </div>
-            <p className="text-xs text-purple-300/90 leading-relaxed mt-0.5">
+            <p className="text-xs text-amber-200/90 leading-relaxed mt-0.5">
               AI estimates require explicit athlete confirmation before joining daily totals.
               Adjust portions or remove items as needed.
             </p>
@@ -168,19 +168,19 @@ export const CandidateReviewForm: React.FC<CandidateReviewFormProps> = ({
       {/* Top Preview & Meal Slot Section */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center bg-athloniq-card p-4 rounded-2xl border border-athloniq-border">
         {previewUrl ? (
-          <div className="relative rounded-xl overflow-hidden border border-athloniq-border aspect-video md:aspect-square bg-black/40 flex items-center justify-center">
+          <div className="relative rounded-xl overflow-hidden border border-athloniq-border aspect-video md:aspect-square bg-athloniq-well flex items-center justify-center">
             <img
               src={previewUrl}
               alt="Meal preview"
               className="w-full h-full object-cover"
             />
-            <div className="absolute bottom-2 left-2 bg-black/70 backdrop-blur-md px-2 py-0.5 rounded text-[10px] font-mono text-purple-300 border border-purple-500/30 flex items-center gap-1">
-              <Sparkles className="h-3 w-3 text-purple-400" /> Multimodal Scan
+            <div className="absolute bottom-2 left-2 bg-athloniq-dark/85 backdrop-blur-md px-2 py-0.5 rounded text-[10px] font-mono text-athloniq-lime border border-athloniq-lime/30 flex items-center gap-1">
+              <Sparkles className="h-3 w-3 text-athloniq-lime" /> Multimodal Scan
             </div>
           </div>
         ) : (
           <div className="rounded-xl border border-dashed border-athloniq-border aspect-video md:aspect-square bg-athloniq-surface/40 flex flex-col items-center justify-center text-slate-500">
-            <Sparkles className="h-6 w-6 text-purple-400 mb-1" />
+            <Sparkles className="h-6 w-6 text-athloniq-lime mb-1" />
             <span className="text-xs">Photo Processed</span>
           </div>
         )}
@@ -281,7 +281,7 @@ export const CandidateReviewForm: React.FC<CandidateReviewFormProps> = ({
                       {isDemo && (
                         <span
                           data-testid="demo-sample-label"
-                          className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30 font-semibold"
+                          className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-athloniq-lime/15 text-athloniq-lime border border-athloniq-lime/30 font-semibold"
                         >
                           DEMO SAMPLE
                         </span>

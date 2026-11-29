@@ -35,8 +35,8 @@ export const RecoveryReadinessSummary: React.FC<RecoveryReadinessSummaryProps> =
         }
         unit={hasLogged && todayCheckIn?.sleepHours !== null ? "hrs" : ""}
         subtitle={hasLogged ? "Self-reported duration" : "No check-in yet"}
-        icon={<Moon className="h-6 w-6 text-purple-400" />}
-        glow={hasLogged ? "violet" : undefined}
+        icon={<Moon className="h-6 w-6 text-emerald-400" />}
+        glow={hasLogged ? "emerald" : undefined}
       />
       <StatCard
         title="Sleep Quality"

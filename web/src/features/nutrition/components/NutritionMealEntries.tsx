@@ -122,7 +122,7 @@ export const NutritionMealEntries: React.FC<NutritionMealEntriesProps> = ({
                       <button
                         type="button"
                         onClick={() => onDeleteEntry(entry.id)}
-                        className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 rounded-xl text-slate-400 hover:text-red-400 hover:bg-red-400/10 transition-colors"
+                        className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 rounded-xl text-slate-400 hover:text-rose-400 hover:bg-rose-400/10 transition-colors"
                         title="Delete"
                         aria-label={`Delete ${entry.foodName}`}
                       >

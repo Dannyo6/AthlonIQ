@@ -90,7 +90,7 @@ export const NutritionCustomFoodModal: React.FC<NutritionCustomFoodModalProps> =
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-athloniq-dark/80 backdrop-blur">
       <div className="w-full max-w-md bg-athloniq-card border border-athloniq-border rounded-2xl p-6 space-y-4 shadow-2xl">
         <div className="flex items-center justify-between">
           <h3 className="text-base font-bold text-white">Create Custom Food</h3>

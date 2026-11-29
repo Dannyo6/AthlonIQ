@@ -122,7 +122,7 @@ export const NutritionPreviousDayReview: React.FC<NutritionPreviousDayReviewProp
 
                 <div className="p-3 rounded-xl bg-athloniq-surface border border-athloniq-border">
                   <div className="text-[11px] text-slate-400 font-medium">Fats</div>
-                  <div className="text-base font-bold font-mono tabular-nums text-purple-400 mt-0.5">
+                  <div className="text-base font-bold font-mono tabular-nums text-slate-200 mt-0.5">
                     {prevTotals.fatG}g
                   </div>
                   {goals.fatTargetG !== null && (

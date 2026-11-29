@@ -111,6 +111,41 @@ describe("WorkoutsView & Split Components Test Suite", () => {
       expect(link).toHaveAttribute("href", "/profile?step=equipment");
     });
 
+    it("renders load-increment notice instead of UNCONFIRMED EQUIPMENT when equipment is confirmed but free_weights_70kg lacks minIncrementKg", () => {
+      setupStateMock({
+        profile: { equipmentConfirmed: true },
+        equipment: [
+          {
+            id: "eq-fw",
+            itemKey: "free_weights_70kg",
+            displayName: "Adjustable Dumbbells & Barbell",
+            category: "free_weights",
+            maxLoadKg: 70,
+            minIncrementKg: null,
+            isAvailable: true,
+            isConfirmed: true,
+          },
+        ],
+      });
+
+      render(
+        <MemoryRouter>
+          <UnsavedWorkProvider>
+            <WorkoutsView />
+          </UnsavedWorkProvider>
+        </MemoryRouter>
+      );
+
+      expect(screen.queryByText(/UNCONFIRMED EQUIPMENT/i)).not.toBeInTheDocument();
+      expect(
+        screen.queryByText(/Equipment confirmation required for load progressions/i)
+      ).not.toBeInTheDocument();
+      expect(screen.getByText(/Load increment not set/i)).toBeInTheDocument();
+      const link = screen.getByRole("link", { name: /Set Load Increment in Profile/i });
+      expect(link).toBeInTheDocument();
+      expect(link).toHaveAttribute("href", "/profile?step=equipment");
+    });
+
     it("gatedProgressionSuggestion returns confirm_equipment_first and 'Set your equipment limits' when locked", () => {
       const suggestion = gatedProgressionSuggestion(
         null,
@@ -159,10 +194,11 @@ describe("WorkoutsView & Split Components Test Suite", () => {
         </MemoryRouter>
       );
 
-      // Warning banner must still appear because limits are null
+      // Warning banner must appear with distinct load-increment copy (NOT UNCONFIRMED EQUIPMENT)
       expect(
-        screen.getByText(/Equipment confirmation required for load progressions/i)
+        screen.getByText(/Load increment not set for weight suggestions/i)
       ).toBeInTheDocument();
+      expect(screen.queryByText(/UNCONFIRMED EQUIPMENT/i)).not.toBeInTheDocument();
     });
 
     it("gatedProgressionSuggestion refuses to fabricate magic numbers when maxLoad or minIncrement is null", () => {

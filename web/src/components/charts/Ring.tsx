@@ -29,7 +29,7 @@ export const Ring: React.FC<RingProps> = ({
 }) => {
   const prefersReduced = usePrefersReducedMotion();
   const [hovered, setHovered] = useState(false);
-  const [hasAnimated, setHasAnimated] = useState(false);
+  const [hasDrawn, setHasDrawn] = useState(prefersReduced);
   const mountedValidRef = useRef(false);
 
   const hasTarget = value !== null && max !== null && max > 0;
@@ -37,13 +37,14 @@ export const Ring: React.FC<RingProps> = ({
   const isMet = hasTarget && value >= max;
 
   useEffect(() => {
+    if (prefersReduced) {
+      setHasDrawn(true);
+      return;
+    }
     if (hasTarget && !mountedValidRef.current) {
       mountedValidRef.current = true;
-      if (!prefersReduced) {
-        const t = setTimeout(() => setHasAnimated(true), 360);
-        return () => clearTimeout(t);
-      }
-      setHasAnimated(true);
+      const raf = requestAnimationFrame(() => setHasDrawn(true));
+      return () => cancelAnimationFrame(raf);
     }
   }, [hasTarget, prefersReduced]);
 
@@ -93,13 +94,17 @@ export const Ring: React.FC<RingProps> = ({
                 r={radius}
                 fill="none"
                 className={cn(
-                  isMet || tone === "emerald" ? "stroke-emerald-400" : "stroke-athloniq-lime",
-                  !prefersReduced && !hasAnimated && "chart-draw"
+                  isMet || tone === "emerald" ? "stroke-emerald-400" : "stroke-athloniq-lime"
                 )}
                 strokeWidth={strokeWidth}
                 strokeLinecap="round"
                 strokeDasharray={circumference}
-                strokeDashoffset={dashOffset}
+                strokeDashoffset={prefersReduced || hasDrawn ? dashOffset : circumference}
+                style={{
+                  transition: prefersReduced
+                    ? "none"
+                    : "stroke-dashoffset var(--motion-enter) var(--motion-ease)",
+                }}
               />
             )}
           </svg>
@@ -122,7 +127,7 @@ export const Ring: React.FC<RingProps> = ({
               className={cn(
                 "h-2 w-2 rounded-full inline-block shrink-0",
                 !hasTarget
-                  ? "bg-slate-500"
+                  ? "bg-white/35"
                   : isMet || tone === "emerald"
                   ? "bg-emerald-400"
                   : "bg-athloniq-lime"

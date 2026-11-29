@@ -1062,7 +1062,7 @@ export const AthloniqProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           setWorkoutSessions((curr) => [...curr, newSession]);
           showToast(
             prCount > 0
-              ? `Workout Session Saved — ${prCount} New PR! 🔥`
+              ? `Workout Session Saved — ${prCount} New PR!`
               : `Workout Session Saved — ${session.title}`,
             "success"
           );

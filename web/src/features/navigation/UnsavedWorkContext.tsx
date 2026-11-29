@@ -129,10 +129,10 @@ export const UnsavedWorkProvider: React.FC<{ children: React.ReactNode }> = ({ c
           role="dialog"
           aria-modal="true"
           aria-labelledby="unsaved-modal-title"
-          className="fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in select-none"
+          className="fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-athloniq-dark/85 backdrop-blur-md motion-enter select-none"
         >
           <div className="max-w-md w-full bg-athloniq-card border border-amber-500/40 rounded-2xl p-6 shadow-2xl text-center space-y-4">
-            <div className="h-12 w-12 rounded-xl bg-amber-500/10 text-amber-400 mx-auto flex items-center justify-center border border-amber-500/20 shadow-[0_0_20px_rgba(245,158,11,0.2)]">
+            <div className="h-12 w-12 rounded-xl bg-amber-500/10 text-amber-400 mx-auto flex items-center justify-center border border-amber-500/20 shadow-surface">
               <AlertTriangle className="h-6 w-6" />
             </div>
 
@@ -149,14 +149,14 @@ export const UnsavedWorkProvider: React.FC<{ children: React.ReactNode }> = ({ c
               <button
                 type="button"
                 onClick={handleStayOnPage}
-                className="flex-1 px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white bg-white/[0.04] border border-white/[0.08] hover:bg-white/[0.08] transition-all"
+                className="flex-1 px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white bg-white/[0.04] border border-white/[0.08] hover:bg-white/[0.08] transition-colors"
               >
                 Stay & Keep Editing
               </button>
               <button
                 type="button"
                 onClick={handleDiscardAndProceed}
-                className="flex-1 px-4 py-2.5 rounded-xl text-xs font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 transition-all shadow-[0_0_15px_rgba(245,158,11,0.3)]"
+                className="flex-1 px-4 py-2.5 rounded-xl text-xs font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 transition-colors shadow-surface"
               >
                 Discard & Leave
               </button>

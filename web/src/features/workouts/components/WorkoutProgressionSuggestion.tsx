@@ -20,7 +20,7 @@ export const WorkoutProgressionSuggestion: React.FC<WorkoutProgressionSuggestion
       ? "bg-athloniq-lime/10 border-athloniq-lime/30 text-athloniq-lime"
       : suggestion.action === "confirm_equipment_first"
       ? "bg-amber-500/10 border-amber-500/30 text-amber-300"
-      : "bg-orange-500/10 border-orange-500/30 text-orange-300";
+      : "bg-rose-500/10 border-rose-500/30 text-rose-300";
 
   const titleText =
     suggestion.action === "increase_load"

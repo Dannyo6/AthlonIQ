@@ -62,7 +62,7 @@ export const ActivityHistoryList: React.FC<ActivityHistoryListProps> = ({
                       ? "bg-amber-500/10 border-amber-500/30 text-amber-400"
                       : session.activityType === "calisthenics"
                       ? "bg-athloniq-lime/10 border-athloniq-lime/30 text-athloniq-lime"
-                      : "bg-purple-500/10 border-purple-500/30 text-purple-400"
+                      : "bg-athloniq-surface border-athloniq-border-alt text-slate-300"
                   }`}
                 >
                   <Activity className="h-4 w-4" />

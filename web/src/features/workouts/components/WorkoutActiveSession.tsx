@@ -432,7 +432,7 @@ export const WorkoutActiveSession: React.FC<WorkoutActiveSessionProps> = ({
                   <div className="col-span-1 flex justify-center">
                     <button
                       onClick={() => onRemoveSet(ex.id, idx)}
-                      className="text-slate-500 hover:text-red-400 transition-colors p-1"
+                      className="text-slate-500 hover:text-rose-400 transition-colors p-1"
                       title="Delete set"
                     >
                       <X className="h-3 w-3" />

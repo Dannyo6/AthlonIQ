@@ -156,7 +156,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({ now }) => {
     );
   }, [defaultToday, goals.calorieTargetKcal, foodEntries, bodyMetrics]);
 
-  const fatigueAdvisory = useMemo(() => {
+  const { fatigueAdvisory, hasFatigueData } = useMemo(() => {
     const now = new Date(`${defaultToday}T00:00:00Z`);
     const cutoff7d = new Date(now);
     cutoff7d.setUTCDate(cutoff7d.getUTCDate() - 7);
@@ -164,29 +164,29 @@ export const ProgressView: React.FC<ProgressViewProps> = ({ now }) => {
     const gymSessions7d = workoutSessions.filter(
       (s) => new Date(`${s.loggedDate}T00:00:00Z`) >= cutoff7d
     ).length;
-    const badmintonMinutes7d = activitySessions
-      .filter(
-        (s) =>
-          s.activityType === "badminton" && new Date(`${s.loggedDate}T00:00:00Z`) >= cutoff7d
-      )
+    const recentActivities = activitySessions.filter(
+      (s) => new Date(`${s.loggedDate}T00:00:00Z`) >= cutoff7d
+    );
+    const badmintonMinutes7d = recentActivities
+      .filter((s) => s.activityType === "badminton")
       .reduce((sum, s) => sum + s.durationMinutes, 0);
-    const runningKm7d = activitySessions
-      .filter(
-        (s) =>
-          s.activityType === "running" &&
-          new Date(`${s.loggedDate}T00:00:00Z`) >= cutoff7d &&
-          s.distanceKm != null
-      )
+    const runningKm7d = recentActivities
+      .filter((s) => s.activityType === "running" && s.distanceKm != null)
       .reduce((sum, s) => sum + (s.distanceKm ?? 0), 0);
 
-    return evaluateMultisportFatigue(
-      gymSessions7d,
-      badmintonMinutes7d,
-      runningKm7d,
-      hasTodayCheckIn && todayCheckIn ? todayCheckIn.sleepHours : null,
-      hasTodayCheckIn && todayCheckIn ? todayCheckIn.soreness : null,
-      hasTodayCheckIn && todayCheckIn ? todayCheckIn.fatigue : null
-    );
+    const hasRecoveryData = Boolean(hasTodayCheckIn && todayCheckIn);
+
+    return {
+      fatigueAdvisory: evaluateMultisportFatigue(
+        gymSessions7d,
+        badmintonMinutes7d,
+        runningKm7d,
+        hasRecoveryData ? todayCheckIn?.sleepHours ?? null : null,
+        hasRecoveryData ? todayCheckIn?.soreness ?? null : null,
+        hasRecoveryData ? todayCheckIn?.fatigue ?? null : null
+      ),
+      hasFatigueData: gymSessions7d > 0 || recentActivities.length > 0 || hasRecoveryData,
+    };
   }, [defaultToday, workoutSessions, activitySessions, todayCheckIn, hasTodayCheckIn]);
 
   const { totalSessionsLast30, totalVolumeLast30, totalPRs } = useMemo(() => {
@@ -289,7 +289,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({ now }) => {
         onApplyTarget={handleApplyCalibratedTarget}
       />
 
-      <MultiSportFatigueCard advisory={fatigueAdvisory} />
+      <MultiSportFatigueCard advisory={fatigueAdvisory} hasData={hasFatigueData} />
 
       <ProgressPhotosSection
         progressPhotos={progressPhotos}

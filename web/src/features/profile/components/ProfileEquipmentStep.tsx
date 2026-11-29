@@ -124,7 +124,7 @@ export const ProfileEquipmentStep: React.FC<ProfileEquipmentStepProps> = ({
               </div>
 
               {isEditingThis && (
-                <div className="pt-3 border-t border-athloniq-border w-full flex flex-col sm:flex-row sm:items-end gap-3 animate-fade-in">
+                <div className="pt-3 border-t border-athloniq-border w-full flex flex-col sm:flex-row sm:items-end gap-3 motion-enter">
                   <div className="space-y-1 flex-1 w-full sm:w-auto">
                     <label htmlFor={maxInputId} className="text-[11px] text-slate-400 font-medium block">
                       Max Load (kg)

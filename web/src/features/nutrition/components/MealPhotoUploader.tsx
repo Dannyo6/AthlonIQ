@@ -281,7 +281,7 @@ export const MealPhotoUploader: React.FC<MealPhotoUploaderProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md overflow-y-auto animate-fade-in">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-athloniq-dark/85 backdrop-blur-md overflow-y-auto motion-enter">
       <div
         role="dialog"
         aria-modal="true"
@@ -359,15 +359,15 @@ export const MealPhotoUploader: React.FC<MealPhotoUploaderProps> = ({
               <div className="w-full space-y-2.5 max-w-md pt-2">
                 <div className="h-14 rounded-xl bg-athloniq-surface/80 border border-athloniq-border p-3 flex items-center justify-between animate-pulse">
                   <div className="space-y-1.5">
-                    <div className="h-3.5 w-32 bg-slate-700 rounded" />
-                    <div className="h-2.5 w-20 bg-slate-800 rounded" />
+                    <div className="h-3.5 w-32 bg-athloniq-surface-alt rounded" />
+                    <div className="h-2.5 w-20 bg-athloniq-surface rounded" />
                   </div>
                   <div className="h-4 w-16 bg-athloniq-lime/20 rounded" />
                 </div>
                 <div className="h-14 rounded-xl bg-athloniq-surface/80 border border-athloniq-border p-3 flex items-center justify-between animate-pulse delay-75">
                   <div className="space-y-1.5">
-                    <div className="h-3.5 w-28 bg-slate-700 rounded" />
-                    <div className="h-2.5 w-24 bg-slate-800 rounded" />
+                    <div className="h-3.5 w-28 bg-athloniq-surface-alt rounded" />
+                    <div className="h-2.5 w-24 bg-athloniq-surface rounded" />
                   </div>
                   <div className="h-4 w-16 bg-athloniq-lime/20 rounded" />
                 </div>

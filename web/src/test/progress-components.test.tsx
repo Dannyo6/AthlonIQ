@@ -116,6 +116,8 @@ describe("ProgressView & Split Components (UI-8C)", () => {
     expect(screen.queryByText(/null g\/day/i)).not.toBeInTheDocument();
     expect(screen.getByText("No progress photos logged yet.")).toBeInTheDocument();
     expect(screen.getByText("Not set / Not set")).toBeInTheDocument();
+    expect(screen.getByText("No data yet")).toBeInTheDocument();
+    expect(screen.queryByText("OPTIMAL")).not.toBeInTheDocument();
   });
 
   it("renders deterministic weight trend and volume metrics with tabular-nums and accessible delta summary", () => {

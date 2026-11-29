@@ -93,7 +93,7 @@ export const ProfileDataPortabilitySection: React.FC<ProfileDataPortabilitySecti
       </Card>
 
       {showDeleteModal && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-athloniq-dark/85 backdrop-blur-sm flex items-center justify-center p-4">
           <Card
             role="dialog"
             aria-modal="true"

@@ -448,15 +448,12 @@ const DitherInner: React.FC<DitherProps> = ({
 
     const handlePointerMove = (e: PointerEvent) => {
       const p = paramsRef.current;
-      if (!p.enableMouseInteraction || !canvasRef.current) return;
+      if (!shouldAnimate || !p.enableMouseInteraction || !canvasRef.current) return;
       const rect = canvasRef.current.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
       mousePos.x = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
       mousePos.y = Math.min(1, Math.max(0, 1 - (e.clientY - rect.top) / rect.height));
       mousePos.active = 1;
-      if (!shouldAnimate) {
-        drawFrame(performance.now());
-      }
     };
 
     const handlePointerDown = (e: PointerEvent) => {

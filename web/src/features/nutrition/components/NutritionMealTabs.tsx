@@ -28,7 +28,7 @@ export const NutritionMealTabs: React.FC<NutritionMealTabsProps> = ({
     <div
       role="tablist"
       aria-label="Meal slot filters"
-      className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none"
+      className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar"
     >
       {TABS.map((tab) => {
         const isActive = activeTab === tab.id;

@@ -234,19 +234,19 @@ export const NutritionTotalsHeader: React.FC<NutritionTotalsHeaderProps> = ({
             </div>
             {fatTargetG !== null && fatTargetG > 0 ? (
               <>
-                <div className="font-mono text-xl font-bold tabular-nums text-purple-400">
+                <div className="font-mono text-xl font-bold tabular-nums text-slate-200">
                   <CountUp value={confirmedTotals.fatG} suffix={` / ${fatTargetG} g`} />
                 </div>
                 <div className="h-2 w-full bg-athloniq-card rounded-full overflow-hidden border border-athloniq-border">
                   <div
-                    className="h-full bg-purple-400 rounded-full transition-all duration-500"
+                    className="h-full bg-white/60 rounded-full transition-all duration-500"
                     style={{ width: `${pct(confirmedTotals.fatG, fatTargetG)}%` }}
                   />
                 </div>
               </>
             ) : (
               <>
-                <div className="font-mono text-xl font-bold tabular-nums text-purple-400">
+                <div className="font-mono text-xl font-bold tabular-nums text-slate-200">
                   <CountUp value={confirmedTotals.fatG} suffix=" g logged" />
                 </div>
                 <div className="text-[10px] text-slate-500 font-mono">

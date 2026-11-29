@@ -25,14 +25,14 @@ export const NutritionUnconfirmedSection: React.FC<NutritionUnconfirmedSectionPr
   );
 
   return (
-    <Card className="space-y-4 border-purple-500/30 bg-purple-950/10">
+    <Card className="space-y-4 border-amber-500/30 bg-amber-500/5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-athloniq-border pb-3">
         <div className="flex items-center gap-2 flex-wrap">
-          <Sparkles className="h-5 w-5 text-purple-400" />
+          <Sparkles className="h-5 w-5 text-amber-400" />
           <h3 className="font-bold text-white text-base">
             Unconfirmed AI Estimates
           </h3>
-          <span className="text-xs font-mono font-bold text-purple-300 px-2 py-0.5 rounded-full bg-purple-500/20 border border-purple-500/30 tabular-nums">
+          <span className="text-xs font-mono font-bold text-amber-300 px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 tabular-nums">
             {unconfirmedCount} {unconfirmedCount === 1 ? "item" : "items"}
           </span>
           {unconfirmedCount > 0 && (
@@ -44,7 +44,7 @@ export const NutritionUnconfirmedSection: React.FC<NutritionUnconfirmedSectionPr
       </div>
 
       <div className="flex items-start gap-3 p-3 rounded-xl bg-athloniq-surface/80 border border-athloniq-border text-xs text-slate-300">
-        <ShieldAlert className="h-4 w-4 text-purple-400 shrink-0 mt-0.5" />
+        <ShieldAlert className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
         <p className="leading-relaxed">
           <strong className="text-white font-semibold">Strict Guardrail:</strong> AI-estimated items are strictly excluded from your confirmed daily calorie and macronutrient totals until you verify their accuracy.
         </p>
@@ -63,12 +63,12 @@ export const NutritionUnconfirmedSection: React.FC<NutritionUnconfirmedSectionPr
           {unconfirmedEntries.map((entry) => (
             <div
               key={entry.id}
-              className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-athloniq-card border border-purple-500/20 hover:border-purple-500/40 transition-colors"
+              className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-athloniq-card border border-amber-500/20 hover:border-amber-500/40 transition-colors"
             >
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="text-sm font-bold text-white">{entry.foodName}</span>
-                  <span className="text-[10px] font-mono text-purple-300 bg-purple-500/20 px-1.5 py-0.5 rounded uppercase">
+                  <span className="text-[10px] font-mono text-amber-300 bg-amber-500/15 px-1.5 py-0.5 rounded uppercase">
                     {entry.mealSlot}
                   </span>
                   <span className="text-[10px] font-mono text-slate-400 tabular-nums">
@@ -107,7 +107,7 @@ export const NutritionUnconfirmedSection: React.FC<NutritionUnconfirmedSectionPr
                 <button
                   type="button"
                   onClick={() => onDeleteEntry(entry.id)}
-                  className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 rounded-xl bg-athloniq-surface border border-athloniq-border text-slate-400 hover:text-red-400 transition-colors"
+                  className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 rounded-xl bg-athloniq-surface border border-athloniq-border text-slate-400 hover:text-rose-400 transition-colors"
                   title="Discard"
                   aria-label={`Discard unconfirmed ${entry.foodName}`}
                 >

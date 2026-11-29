@@ -119,7 +119,7 @@ export const MoreAccordion: React.FC<MoreAccordionProps> = ({
           {openSections.calibrator && (
             <div
               id="more-panel-calibrator"
-              className="p-4 border-t border-athloniq-border bg-athloniq-surface/30 space-y-3 animate-in fade-in"
+              className="p-4 border-t border-athloniq-border bg-athloniq-surface/30 space-y-3 motion-enter"
             >
               <div className="grid grid-cols-2 gap-2.5 text-xs">
                 <div className="surface-well p-3 rounded-xl">
@@ -213,7 +213,7 @@ export const MoreAccordion: React.FC<MoreAccordionProps> = ({
           {openSections.fatigue && (
             <div
               id="more-panel-fatigue"
-              className="p-4 border-t border-athloniq-border bg-athloniq-surface/30 space-y-3 animate-in fade-in"
+              className="p-4 border-t border-athloniq-border bg-athloniq-surface/30 space-y-3 motion-enter"
             >
               <div className="grid grid-cols-3 gap-2 text-center text-xs">
                 <div className="surface-well p-2.5 rounded-xl">
@@ -291,7 +291,7 @@ export const MoreAccordion: React.FC<MoreAccordionProps> = ({
           {openSections.biometrics && (
             <div
               id="more-panel-biometrics"
-              className="p-4 border-t border-athloniq-border bg-athloniq-surface/30 space-y-3 animate-in fade-in"
+              className="p-4 border-t border-athloniq-border bg-athloniq-surface/30 space-y-3 motion-enter"
             >
               <div className="grid grid-cols-2 gap-2.5 text-xs">
                 <div className="surface-well p-3 rounded-xl">
@@ -378,7 +378,7 @@ export const MoreAccordion: React.FC<MoreAccordionProps> = ({
           {openSections.equipment && (
             <div
               id="more-panel-equipment"
-              className="p-4 border-t border-athloniq-border bg-athloniq-surface/30 space-y-3 animate-in fade-in"
+              className="p-4 border-t border-athloniq-border bg-athloniq-surface/30 space-y-3 motion-enter"
             >
               <div className="surface-well p-3 rounded-xl space-y-1.5 text-xs">
                 <div className="flex items-center justify-between">

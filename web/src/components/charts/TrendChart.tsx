@@ -113,7 +113,7 @@ export const TrendChart: React.FC<TrendChartProps> = ({
         <div className="flex flex-wrap items-center gap-3">
           <span className="inline-flex items-center gap-1.5">
             <span className="inline-flex items-center" aria-hidden="true">
-              <span className="w-3 h-0.5 bg-slate-400 inline-block" />
+              <span className="w-3 h-0.5 bg-white/50 inline-block" />
               <span className="w-1.5 h-1.5 rounded-full bg-white inline-block -ml-1" />
             </span>
             <span>{rawLabel}</span>
