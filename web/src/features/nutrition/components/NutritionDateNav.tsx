@@ -1,5 +1,5 @@
 import React from "react";
-import { Utensils, ChevronLeft, ChevronRight, Calendar, Camera, Plus } from "lucide-react";
+import { ChevronLeft, ChevronRight, Camera, Plus } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { resolveDateInTimezone, isValidTimezone } from "@/lib/weeklyConsistency";
 
@@ -40,14 +40,13 @@ export const NutritionDateNav: React.FC<NutritionDateNavProps> = ({
 
   const isToday = selectedDate === todayInTimezone;
 
-  // Format date in athlete's timezone
   const formattedDate = (() => {
     try {
       const [y, m, d] = selectedDate.split("-").map(Number);
       const dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
       return new Intl.DateTimeFormat("en-US", {
         timeZone: activeTimezone,
-        weekday: "short",
+        weekday: "long",
         month: "short",
         day: "numeric",
       }).format(dt);
@@ -57,25 +56,28 @@ export const NutritionDateNav: React.FC<NutritionDateNavProps> = ({
   })();
 
   return (
-    <div className="flex flex-col gap-4 border-b border-athloniq-border pb-5">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <header className="space-y-4">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-black text-white flex items-center gap-2 tracking-tight">
-            <Utensils className="h-6 w-6 text-athloniq-lime" />
-            Indian Nutrition & Energy Balance
-          </h1>
-          <p className="text-sm text-slate-400 mt-0.5">
-            Verified Indian & athletic food catalog, deterministic macro tracking, and confirmed-entry guardrail.
+          <p className="text-[13px] font-medium text-slate-400">
+            Indian Nutrition &amp; Energy Balance
           </p>
+          <h1
+            id="page-heading"
+            tabIndex={-1}
+            className="font-display text-3xl sm:text-4xl font-bold tracking-[0.015em] text-white leading-tight focus:outline-none"
+          >
+            Fuel
+          </h1>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <Button
             type="button"
             variant="secondary"
             onClick={onOpenPhotoModal}
-            className="min-h-[44px] border-athloniq-lime/40 text-athloniq-lime hover:border-athloniq-lime hover:text-white bg-athloniq-lime/10 gap-1.5"
+            className="min-h-[44px] gap-1.5"
           >
-            <Camera className="h-4 w-4 text-athloniq-lime" />
+            <Camera className="h-4 w-4 text-athloniq-lime" aria-hidden="true" />
             <span>Analyze Photo</span>
           </Button>
           <Button
@@ -84,30 +86,31 @@ export const NutritionDateNav: React.FC<NutritionDateNavProps> = ({
             onClick={onToggleAddPanel}
             className="min-h-[44px] gap-1.5"
           >
-            <Plus className="h-4 w-4" /> Log Meal
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            <span>Log Meal</span>
           </Button>
         </div>
       </div>
 
-      {/* Date Navigation Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-2xl bg-athloniq-card border border-athloniq-border">
+      {/* Slim Hairline Date Navigation Strip */}
+      <div className="flex flex-wrap items-center justify-between gap-2 py-2 border-y border-white/[0.08]">
         <div className="flex items-center gap-1.5 flex-wrap">
           <button
             type="button"
             onClick={handlePrevDay}
             aria-label="Previous day"
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl bg-athloniq-surface border border-athloniq-border text-slate-400 hover:text-white hover:border-slate-700 transition-colors"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.05] transition-colors"
           >
-            <ChevronLeft className="h-4 w-4" />
+            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           </button>
 
           <button
             type="button"
             onClick={handleToday}
-            className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-semibold font-mono tabular-nums transition-colors ${
+            className={`min-h-[44px] px-3 rounded-lg text-xs font-semibold transition-colors ${
               isToday
-                ? "bg-athloniq-lime/15 text-athloniq-lime border border-athloniq-lime/40"
-                : "bg-athloniq-surface text-slate-300 border border-athloniq-border hover:text-white"
+                ? "text-athloniq-lime bg-athloniq-lime/10 border border-athloniq-lime/30"
+                : "text-slate-300 hover:text-white hover:bg-white/[0.05] border border-transparent"
             }`}
           >
             Today
@@ -117,31 +120,27 @@ export const NutritionDateNav: React.FC<NutritionDateNavProps> = ({
             type="button"
             onClick={handleNextDay}
             aria-label="Next day"
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl bg-athloniq-surface border border-athloniq-border text-slate-400 hover:text-white hover:border-slate-700 transition-colors"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.05] transition-colors"
           >
-            <ChevronRight className="h-4 w-4" />
+            <ChevronRight className="h-4 w-4" aria-hidden="true" />
           </button>
 
-          <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-athloniq-surface border border-athloniq-border min-h-[44px]">
-            <Calendar className="h-4 w-4 text-athloniq-lime" />
-            <span className="text-sm font-bold text-white font-mono tabular-nums">
-              {formattedDate}
-            </span>
-          </div>
+          <span className="text-sm font-semibold text-white pl-2 tabular-nums">
+            {formattedDate}
+          </span>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-[11px] font-mono text-slate-400 uppercase tracking-wider hidden md:inline">
-            {activeTimezone}
-          </span>
+          <span className="text-xs text-slate-500 hidden md:inline">{activeTimezone}</span>
           <input
             type="date"
+            aria-label="Select date"
             value={selectedDate}
             onChange={(e) => onDateChange(e.target.value)}
-            className="min-h-[44px] bg-athloniq-surface border border-athloniq-border rounded-xl px-3 py-2 text-sm text-white focus:border-athloniq-lime focus:outline-none font-mono tabular-nums"
+            className="min-h-[44px] bg-transparent border border-athloniq-border rounded-lg px-2.5 py-1.5 text-xs text-white focus:border-athloniq-lime focus:outline-none font-mono tabular-nums"
           />
         </div>
       </div>
-    </div>
+    </header>
   );
 };

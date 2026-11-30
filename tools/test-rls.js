@@ -234,8 +234,8 @@ async function runRlsTests() {
   const bTplId = bTpl.rows[0].id;
 
   const bTplEx = await db.query(`
-    INSERT INTO public.workout_template_exercises (template_id, user_id, exercise_name)
-    VALUES ($1, $2, 'Incline Dumbbell Press')
+    INSERT INTO public.workout_template_exercises (template_id, user_id, exercise_name, category, target_sets, target_reps_min, target_reps_max, rest_seconds)
+    VALUES ($1, $2, 'Incline Dumbbell Press', 'compound', 3, 8, 12, 90)
     RETURNING id;
   `, [bTplId, USER_B_ID]);
   const bTplExId = bTplEx.rows[0].id;
@@ -408,8 +408,8 @@ async function runRlsTests() {
   threw = false;
   try {
     await db.query(`
-      INSERT INTO public.workout_template_exercises (template_id, user_id, exercise_name)
-      VALUES ($1, $2, 'Spoofed Exercise')
+      INSERT INTO public.workout_template_exercises (template_id, user_id, exercise_name, category, target_sets, target_reps_min, target_reps_max, rest_seconds)
+      VALUES ($1, $2, 'Spoofed Exercise', 'compound', 3, 8, 12, 90)
     `, [bTplId, USER_B_ID]);
   } catch (err) {
     threw = true;
@@ -606,6 +606,347 @@ async function runRlsTests() {
   assert(validSet.rows.length === 1, "Inserting exercise_set with explicit is_completed must succeed");
   assert(validSet.rows[0].is_completed === true, "is_completed must match inserted value");
   console.log("  ✓ INSERT exercise_set with explicit is_completed SUCCEEDS");
+
+  // 12. Migration 6 & 7 Idempotence + Mon-Sun CHECK Verification
+  console.log("\n12. Testing Migration 6/7 Idempotence & scheduled_weekdays Mon-Sun CHECK:");
+  await resetRole(db);
+  for (const idempFile of [
+    "20261126000006_workout_templates_schedule.sql",
+    "20261130000007_atomic_templates_and_hardening.sql",
+  ]) {
+    const idempSql = fs
+      .readFileSync(path.join(migrationsDir, idempFile), "utf-8")
+      .replace(/CREATE\s+EXTENSION\s+IF\s+NOT\s+EXISTS\s+"uuid-ossp";?/gi, "-- uuid-ossp stubbed")
+      .replace(/CREATE\s+EXTENSION\s+IF\s+NOT\s+EXISTS\s+"pgcrypto";?/gi, "-- pgcrypto stubbed");
+    await db.exec(idempSql);
+  }
+  console.log("  ✓ Re-applying migrations 6 & 7 succeeded idempotently");
+
+  await setSession(db, USER_A_ID);
+  const validSchedRes = await db.query(
+    `INSERT INTO public.workout_templates (user_id, name, focus, scheduled_weekdays)
+     VALUES ($1, 'A Split Check', 'Upper', ARRAY['Mon', 'Thu']::TEXT[])
+     RETURNING id, scheduled_weekdays;`,
+    [USER_A_ID]
+  );
+  assert(
+    validSchedRes.rows[0].scheduled_weekdays.length === 2,
+    "Valid Mon-Sun scheduled_weekdays must insert"
+  );
+
+  for (const badExpr of ["ARRAY['Funday']::TEXT[]", "ARRAY['Mon', NULL]::TEXT[]"]) {
+    let checkThrew = false;
+    try {
+      await db.query(
+        `INSERT INTO public.workout_templates (user_id, name, focus, scheduled_weekdays)
+         VALUES ($1, 'A Invalid Sched', 'Push', ${badExpr})`,
+        [USER_A_ID]
+      );
+    } catch (err) {
+      checkThrew = true;
+      assert(
+        err.message.includes("workout_templates_scheduled_weekdays_check") ||
+          err.message.includes("check constraint"),
+        `Expected Mon-Sun CHECK violation for ${badExpr}, got: ${err.message}`
+      );
+    }
+    assert(checkThrew, `Invalid scheduled_weekdays (${badExpr}) MUST fail CHECK constraint`);
+  }
+  console.log("  ✓ workout_templates Mon-Sun CHECK rejects invalid day names and NULL elements");
+
+  // 13. Dropped Defaults Verification on workout_template_exercises
+  console.log("\n13. Testing Dropped Column Defaults on workout_template_exercises:");
+  const wteColsRes = await db.query(`
+    SELECT column_name, column_default
+    FROM information_schema.columns
+    WHERE table_schema = 'public'
+      AND table_name = 'workout_template_exercises'
+      AND column_name IN ('category', 'target_sets', 'target_reps_min', 'target_reps_max', 'rest_seconds')
+    ORDER BY column_name;
+  `);
+  assert(wteColsRes.rows.length === 5, "Expected 5 inspected columns on workout_template_exercises");
+  for (const col of wteColsRes.rows) {
+    assert(
+      col.column_default === null,
+      `Column workout_template_exercises.${col.column_name} must have column_default NULL, got ${col.column_default}`
+    );
+  }
+  console.log("  ✓ Verified column_default IS NULL for category, target_sets, target_reps_min, target_reps_max, rest_seconds");
+
+  const aTplId = validSchedRes.rows[0].id;
+  const omittedCases = [
+    {
+      label: "category",
+      sql: `INSERT INTO public.workout_template_exercises (template_id, user_id, exercise_name, target_sets, target_reps_min, target_reps_max, rest_seconds)
+            VALUES ($1, $2, 'Row', 3, 8, 12, 90)`,
+    },
+    {
+      label: "target_sets",
+      sql: `INSERT INTO public.workout_template_exercises (template_id, user_id, exercise_name, category, target_reps_min, target_reps_max, rest_seconds)
+            VALUES ($1, $2, 'Row', 'compound', 8, 12, 90)`,
+    },
+    {
+      label: "target_reps_min",
+      sql: `INSERT INTO public.workout_template_exercises (template_id, user_id, exercise_name, category, target_sets, target_reps_max, rest_seconds)
+            VALUES ($1, $2, 'Row', 'compound', 3, 12, 90)`,
+    },
+    {
+      label: "target_reps_max",
+      sql: `INSERT INTO public.workout_template_exercises (template_id, user_id, exercise_name, category, target_sets, target_reps_min, rest_seconds)
+            VALUES ($1, $2, 'Row', 'compound', 3, 8, 90)`,
+    },
+    {
+      label: "rest_seconds",
+      sql: `INSERT INTO public.workout_template_exercises (template_id, user_id, exercise_name, category, target_sets, target_reps_min, target_reps_max)
+            VALUES ($1, $2, 'Row', 'compound', 3, 8, 12)`,
+    },
+  ];
+  for (const c of omittedCases) {
+    let colThrew = false;
+    try {
+      await db.query(c.sql, [aTplId, USER_A_ID]);
+    } catch (err) {
+      colThrew = true;
+      assert(
+        err.message.includes(`null value in column "${c.label}"`) ||
+          err.message.includes("not-null constraint"),
+        `Expected NOT NULL violation omitting ${c.label}, got: ${err.message}`
+      );
+    }
+    assert(colThrew, `Inserting workout_template_exercises without ${c.label} MUST fail!`);
+  }
+  console.log("  ✓ Omitting any of the 5 workout_template_exercises columns is BLOCKED by NOT NULL");
+
+  // 14. SECURITY INVOKER save_workout_template(...) Atomic RPC Tests
+  console.log("\n14. Testing save_workout_template(...) SECURITY INVOKER Atomic RPC:");
+  const procRes = await db.query(`
+    SELECT prosecdef
+    FROM pg_proc p
+    JOIN pg_namespace n ON n.oid = p.pronamespace
+    WHERE n.nspname = 'public' AND p.proname = 'save_workout_template';
+  `);
+  assert(procRes.rows.length === 1, "save_workout_template function must exist");
+  assert(procRes.rows[0].prosecdef === false, "save_workout_template MUST be SECURITY INVOKER (prosecdef = false)");
+  console.log("  ✓ Verified save_workout_template is SECURITY INVOKER");
+
+  // 14a. Create new template + 2 exercises atomically as Athlete A (user_id from auth.uid())
+  const rpcCreate = await db.query(
+    `SELECT public.save_workout_template(
+       NULL,
+       'RPC Push A',
+       'Chest & Shoulders',
+       50,
+       true,
+       'rpc-push-a',
+       ARRAY['Mon', 'Fri']::TEXT[],
+       $1::jsonb
+     ) AS payload`,
+    [
+      JSON.stringify([
+        {
+          exercise_name: "Barbell Bench Press",
+          category: "compound",
+          equipment_key: "bench",
+          target_sets: 4,
+          target_reps_min: 6,
+          target_reps_max: 8,
+          rest_seconds: 120,
+          sort_order: 1,
+        },
+        {
+          exercise_name: "Overhead Press",
+          category: "compound",
+          equipment_key: "squat_rack",
+          target_sets: 3,
+          target_reps_min: 8,
+          target_reps_max: 10,
+          rest_seconds: 90,
+          sort_order: 2,
+        },
+      ]),
+    ]
+  );
+  const rpcPayload1 = rpcCreate.rows[0].payload;
+  assert(rpcPayload1.template.user_id === USER_A_ID, "RPC must assign user_id from auth.uid()");
+  assert(rpcPayload1.exercises.length === 2, "RPC must insert 2 exercises atomically");
+  const createdRpcTplId = rpcPayload1.template.id;
+
+  // 14b. Upsert by starter_key and replace exercises atomically
+  const rpcUpdateStarter = await db.query(
+    `SELECT public.save_workout_template(
+       NULL,
+       'RPC Push A Updated',
+       'Push',
+       55,
+       true,
+       'rpc-push-a',
+       ARRAY['Tue']::TEXT[],
+       $1::jsonb
+     ) AS payload`,
+    [
+      JSON.stringify([
+        {
+          exercise_name: "Incline Press",
+          category: "compound",
+          equipment_key: "bench",
+          target_sets: 3,
+          target_reps_min: 8,
+          target_reps_max: 12,
+          rest_seconds: 90,
+          sort_order: 1,
+        },
+      ]),
+    ]
+  );
+  const rpcPayload2 = rpcUpdateStarter.rows[0].payload;
+  assert(rpcPayload2.template.id === createdRpcTplId, "Starter-key conflict must update same template row");
+  assert(rpcPayload2.template.name === "RPC Push A Updated", "Template name must update");
+  assert(rpcPayload2.exercises.length === 1, "Previous exercises must be replaced by 1 new exercise");
+  assert(rpcPayload2.exercises[0].exercise_name === "Incline Press", "Updated exercise must match");
+
+  // 14c. Single-transaction rollback: fail in exercise insert leaves template name & previous exercises intact
+  let txRolledBack = false;
+  try {
+    await db.query(
+      `SELECT public.save_workout_template(
+         $1::uuid,
+         'Should Rollback Name',
+         'Push',
+         60,
+         true,
+         'rpc-push-a',
+         ARRAY['Wed']::TEXT[],
+         $2::jsonb
+       )`,
+      [
+        createdRpcTplId,
+        JSON.stringify([
+          {
+            exercise_name: "Broken Exercise",
+            category: "compound",
+            target_sets: 3,
+            target_reps_min: 8,
+            target_reps_max: 12,
+            rest_seconds: -10,
+            sort_order: 1,
+          },
+        ]),
+      ]
+    );
+  } catch (err) {
+    txRolledBack = true;
+    assert(
+      err.message.includes("rest_seconds") || err.message.includes("check constraint"),
+      `Expected exercise constraint failure, got: ${err.message}`
+    );
+  }
+  assert(txRolledBack, "Invalid exercise in save_workout_template MUST fail the RPC call");
+
+  const afterRollbackTpl = await db.query(
+    `SELECT name, scheduled_weekdays FROM public.workout_templates WHERE id = $1`,
+    [createdRpcTplId]
+  );
+  const afterRollbackEx = await db.query(
+    `SELECT exercise_name FROM public.workout_template_exercises WHERE template_id = $1`,
+    [createdRpcTplId]
+  );
+  assert(
+    afterRollbackTpl.rows[0].name === "RPC Push A Updated",
+    "Failed RPC must roll back template name update atomically"
+  );
+  assert(
+    afterRollbackEx.rows.length === 1 && afterRollbackEx.rows[0].exercise_name === "Incline Press",
+    "Failed RPC must roll back exercise deletion atomically"
+  );
+  console.log("  ✓ Verified save_workout_template single-transaction rollback preserves prior template & exercises");
+
+  // 14d. Cross-tenant block via SECURITY INVOKER RPC
+  let rpcSpoofThrew = false;
+  try {
+    await db.query(
+      `SELECT public.save_workout_template(
+         $1::uuid,
+         'Hijacked B',
+         'Hack',
+         30,
+         false,
+         NULL,
+         ARRAY['Sun']::TEXT[],
+         '[]'::jsonb
+       )`,
+      [bTplId]
+    );
+  } catch (err) {
+    rpcSpoofThrew = true;
+    assert(
+      err.message.includes("row-level security") || err.message.includes("permission"),
+      `Expected RLS error when Athlete A targets Athlete B template ID, got: ${err.message}`
+    );
+  }
+  assert(rpcSpoofThrew, "save_workout_template MUST block Athlete A updating Athlete B's template ID");
+  console.log("  ✓ Verified cross-tenant save_workout_template call BLOCKED by SECURITY INVOKER RLS");
+
+  // 15. Anon DML Revocation & ALTER DEFAULT PRIVILEGES Hardening
+  console.log("\n15. Testing Anon INSERT/UPDATE/DELETE Revocation & Default Privileges:");
+  for (const tbl of tables) {
+    const privRes = await db.query(
+      `SELECT
+         has_table_privilege('anon', 'public.' || $1, 'INSERT') AS can_insert,
+         has_table_privilege('anon', 'public.' || $1, 'UPDATE') AS can_update,
+         has_table_privilege('anon', 'public.' || $1, 'DELETE') AS can_delete`,
+      [tbl.relname]
+    );
+    const p = privRes.rows[0];
+    assert(p.can_insert === false, `anon MUST NOT have INSERT privilege on public.${tbl.relname}`);
+    assert(p.can_update === false, `anon MUST NOT have UPDATE privilege on public.${tbl.relname}`);
+    assert(p.can_delete === false, `anon MUST NOT have DELETE privilege on public.${tbl.relname}`);
+  }
+  console.log(`  ✓ Verified anon has 0 INSERT/UPDATE/DELETE privileges across all ${tables.length} public tables`);
+
+  await setSession(db, null, "anon");
+  // Verify anon cannot execute save_workout_template
+  let anonRpcThrew = false;
+  try {
+    await db.query(`SELECT public.save_workout_template(NULL, 'Anon', 'Hack', 10, false, NULL, '{}'::text[], '[]'::jsonb)`);
+  } catch (err) {
+    anonRpcThrew = true;
+    assert(err.message.includes("permission denied"), `Expected anon RPC permission denied, got: ${err.message}`);
+  }
+  assert(anonRpcThrew, "anon MUST NOT execute save_workout_template");
+
+  // Verify anon UPDATE and DELETE are also denied by privilege revocation
+  for (const dmlSql of [
+    `UPDATE public.workout_templates SET name = 'Anon Tamper'`,
+    `DELETE FROM public.workout_templates`,
+    `INSERT INTO public.workout_templates (user_id, name, focus) VALUES ('33333333-3333-4333-a333-333333333333', 'Anon', 'Hack')`,
+    `UPDATE public.food_entries SET food_name = 'Anon'`,
+    `DELETE FROM public.food_entries`,
+  ]) {
+    let anonDmlThrew = false;
+    try {
+      await db.query(dmlSql);
+    } catch (err) {
+      anonDmlThrew = true;
+      assert(err.message.includes("permission denied"), `Expected permission denied for anon DML (${dmlSql}), got: ${err.message}`);
+    }
+    assert(anonDmlThrew, `anon DML (${dmlSql}) MUST throw permission denied`);
+  }
+  console.log("  ✓ Verified anon INSERT/UPDATE/DELETE & RPC execution all fail with permission denied");
+
+  // Verify ALTER DEFAULT PRIVILEGES prevents anon DML on newly created tables
+  await resetRole(db);
+  await db.exec(`CREATE TABLE public._rls_default_priv_probe (id INT PRIMARY KEY);`);
+  const probePrivRes = await db.query(`
+    SELECT
+      has_table_privilege('anon', 'public._rls_default_priv_probe', 'INSERT') AS can_insert,
+      has_table_privilege('anon', 'public._rls_default_priv_probe', 'UPDATE') AS can_update,
+      has_table_privilege('anon', 'public._rls_default_priv_probe', 'DELETE') AS can_delete
+  `);
+  await db.exec(`DROP TABLE public._rls_default_priv_probe;`);
+  assert(probePrivRes.rows[0].can_insert === false, "Default privileges MUST NOT grant INSERT on new tables to anon");
+  assert(probePrivRes.rows[0].can_update === false, "Default privileges MUST NOT grant UPDATE on new tables to anon");
+  assert(probePrivRes.rows[0].can_delete === false, "Default privileges MUST NOT grant DELETE on new tables to anon");
+  console.log("  ✓ Verified ALTER DEFAULT PRIVILEGES keeps new public tables locked from anon INSERT/UPDATE/DELETE");
 
   await db.close();
 

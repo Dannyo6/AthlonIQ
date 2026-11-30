@@ -134,6 +134,7 @@ vi.mock("@/lib/supabase", () => {
         getUser: vi.fn().mockResolvedValue({ data: { user: null }, error: null }),
       },
       from: vi.fn().mockImplementation(() => createQueryBuilder()),
+      rpc: vi.fn().mockResolvedValue({ data: null, error: null }),
       storage: {
         from: vi.fn().mockReturnValue({
           upload: vi.fn().mockResolvedValue({ data: { path: "mock-path" }, error: null }),

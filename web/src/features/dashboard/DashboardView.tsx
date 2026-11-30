@@ -104,8 +104,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
     : 0;
   const totalVolumeKg = completedSession
     ? completedSession.sets
-        .filter((s) => s.isCompleted && !s.isBodyweight)
-        .reduce((sum, s) => sum + s.reps * s.loadKg, 0)
+      .filter((s) => s.isCompleted && !s.isBodyweight)
+      .reduce((sum, s) => sum + s.reps * s.loadKg, 0)
     : 0;
 
   const weightTrend = useMemo(() => {
@@ -248,7 +248,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
             <p className="text-xs font-medium text-slate-200">
               {!profile.onboardingCompleted
                 ? `Finish profile setup (${profile.onboardingStep || 1}/5) to personalize calorie and training targets.`
-                : "Gym equipment setup needs confirmation to unlock weight suggestions."}
+                : `${unconfirmedEquipmentCount} home gym item(s) are unconfirmed — confirm to unlock weight suggestions.`}
             </p>
           </div>
           <Button
@@ -312,11 +312,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
             {/* Checkpoint 1: Morning check-in */}
             <div className="relative pb-5 border-b border-athloniq-border">
               <span
-                className={`absolute -left-8 top-1.5 h-5 w-5 rounded-full flex items-center justify-center ${
-                  hasTodayCheckIn
-                    ? "bg-athloniq-emerald text-slate-950"
-                    : "bg-athloniq-lime ring-4 ring-athloniq-lime/20"
-                }`}
+                className={`absolute -left-8 top-1.5 h-5 w-5 rounded-full flex items-center justify-center ${hasTodayCheckIn
+                  ? "bg-athloniq-emerald text-slate-950"
+                  : "bg-athloniq-lime ring-4 ring-athloniq-lime/20"
+                  }`}
                 aria-hidden="true"
               >
                 {hasTodayCheckIn ? (
@@ -338,11 +337,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
             {/* Checkpoint 2: Meals */}
             <div className="relative py-5 border-b border-athloniq-border">
               <span
-                className={`absolute -left-8 top-5 h-5 w-5 rounded-full flex items-center justify-center ${
-                  mealsLogged
-                    ? "bg-athloniq-emerald text-slate-950"
-                    : "bg-athloniq-dark border-2 border-slate-600"
-                }`}
+                className={`absolute -left-8 top-5 h-5 w-5 rounded-full flex items-center justify-center ${mealsLogged
+                  ? "bg-athloniq-emerald text-slate-950"
+                  : "bg-athloniq-dark border-2 border-slate-600"
+                  }`}
                 aria-hidden="true"
               >
                 {mealsLogged && <Check className="h-3 w-3 stroke-[3]" />}
@@ -393,13 +391,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
             {/* Checkpoint 3: Training */}
             <div className="relative py-5 border-b border-athloniq-border">
               <span
-                className={`absolute -left-8 top-6 h-5 w-5 rounded-full flex items-center justify-center ${
-                  trainingDone
-                    ? "bg-athloniq-emerald text-slate-950"
-                    : trainingRaised
+                className={`absolute -left-8 top-6 h-5 w-5 rounded-full flex items-center justify-center ${trainingDone
+                  ? "bg-athloniq-emerald text-slate-950"
+                  : trainingRaised
                     ? "bg-athloniq-lime ring-4 ring-athloniq-lime/20"
                     : "bg-athloniq-dark border-2 border-slate-600"
-                }`}
+                  }`}
                 aria-hidden="true"
               >
                 {trainingDone ? (
@@ -431,7 +428,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
                   {!profile.equipmentConfirmed ? (
                     <p className="text-xs text-slate-300 leading-relaxed">
                       {unconfirmedEquipmentCount > 0
-                        ? `${unconfirmedEquipmentCount} home gym item(s) are unconfirmed. Confirm what you have available to unlock weight suggestions.`
+                        ? "Home gym equipment needs confirmation. Confirm what you have available to unlock weight suggestions."
                         : "Confirm your home gym equipment setup to unlock planned workout sessions."}
                     </p>
                   ) : trainingDone && completedSession ? (
@@ -476,11 +473,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
                 ) : (
                   <Link
                     to="/train"
-                    className={`tactile-press inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-xl text-xs font-bold shrink-0 self-start sm:self-auto ${
-                      trainingRaised
-                        ? "text-slate-950 bg-athloniq-lime hover:bg-athloniq-lime-hover shadow-glow-lime"
-                        : "text-slate-200 border border-athloniq-border hover:border-athloniq-lime/40"
-                    }`}
+                    className={`tactile-press inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-xl text-xs font-bold shrink-0 self-start sm:self-auto ${trainingRaised
+                      ? "text-slate-950 bg-athloniq-lime hover:bg-athloniq-lime-hover shadow-glow-lime"
+                      : "text-slate-200 border border-athloniq-border hover:border-athloniq-lime/40"
+                      }`}
                   >
                     <Play
                       className={`h-3.5 w-3.5 shrink-0 ${trainingRaised ? "fill-slate-950" : ""}`}
@@ -495,11 +491,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
             {/* Checkpoint 4: Weigh-in (optional) */}
             <div className="relative pt-5 pb-2">
               <span
-                className={`absolute -left-8 top-5 h-5 w-5 rounded-full flex items-center justify-center ${
-                  todayWeighIn
-                    ? "bg-athloniq-emerald text-slate-950"
-                    : "bg-athloniq-dark border-2 border-slate-600"
-                }`}
+                className={`absolute -left-8 top-5 h-5 w-5 rounded-full flex items-center justify-center ${todayWeighIn
+                  ? "bg-athloniq-emerald text-slate-950"
+                  : "bg-athloniq-dark border-2 border-slate-600"
+                  }`}
                 aria-hidden="true"
               >
                 {todayWeighIn && <Check className="h-3 w-3 stroke-[3]" />}
@@ -580,7 +575,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
                 </span>
               ) : (
                 <span className="text-xs font-mono text-slate-400 tabular-nums">
-                  {bodyMetrics.length}/3 logged
+                  {bodyMetrics.length}/3 weigh-ins logged
                 </span>
               )}
             </div>
@@ -589,7 +584,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
               <div className="space-y-1.5">
                 <div className="text-sm font-medium text-slate-200">Need 3 weigh-ins</div>
                 <p className="text-xs text-slate-400">
-                  {bodyMetrics.length}/3 weigh-ins logged. Record 3 entries to view your 7-day average trend.
+                  Record 3 entries to view your 7-day average trend.
                 </p>
               </div>
             ) : (

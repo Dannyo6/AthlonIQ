@@ -25,6 +25,7 @@ import {
 import { generate14DayDemoFixture } from "@/lib/demoFixture";
 import { queryClient } from "@/lib/queryClient";
 import { useAuth } from "@/features/auth/AuthContext";
+import { useDeferredDelete } from "@/hooks/useDeferredDelete";
 import {
   cloneStarterTemplates,
   mergeWithStarterTemplates,
@@ -47,6 +48,8 @@ export interface AthlonToast {
   id: string;
   message: string;
   type: "success" | "info" | "warning";
+  actionLabel?: string;
+  onAction?: () => void;
 }
 
 export type SyncStatus = "idle" | "synced" | "syncing" | "failed";
@@ -266,7 +269,11 @@ export interface AthloniqContextType {
 
   // Feedback Toast System
   toast: AthlonToast | null;
-  showToast: (message: string, type?: "success" | "info" | "warning") => void;
+  showToast: (
+    message: string,
+    type?: "success" | "info" | "warning",
+    action?: { label: string; onClick: () => void }
+  ) => void;
   hideToast: () => void;
 
   // 14-Day Labeled Demo Fixture (in-memory only, blocked from repo writes)
@@ -324,19 +331,42 @@ export const AthloniqProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [toast, setToast] = useState<AthlonToast | null>(null);
   const toastTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const showToast = useCallback((message: string, type: "success" | "info" | "warning" = "success") => {
-    if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current);
-    const id = Date.now().toString();
-    setToast({ id, message, type });
-    toastTimeoutRef.current = setTimeout(() => {
-      setToast((cur) => (cur?.id === id ? null : cur));
-    }, 4000);
-  }, []);
+  const showToast = useCallback(
+    (
+      message: string,
+      type: "success" | "info" | "warning" = "success",
+      action?: { label: string; onClick: () => void }
+    ) => {
+      if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current);
+      const id = Date.now().toString();
+      setToast({
+        id,
+        message,
+        type,
+        actionLabel: action?.label,
+        onAction: action?.onClick,
+      });
+      toastTimeoutRef.current = setTimeout(() => {
+        setToast((cur) => (cur?.id === id ? null : cur));
+      }, 4500);
+    },
+    []
+  );
 
   const hideToast = useCallback(() => {
     if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current);
     setToast(null);
   }, []);
+
+  const { scheduleDelete, flushPending } = useDeferredDelete({
+    delayMs: 4500,
+    onShowUndoToast: ({ message, onUndo }) => {
+      showToast(message, "info", { label: "Undo", onClick: onUndo });
+    },
+    onDismissUndoToast: () => {
+      hideToast();
+    },
+  });
 
   // Readiness engine: calculated strictly from self-reported check-in metrics when present
   const readiness: ReadinessResult | null =
@@ -494,6 +524,7 @@ export const AthloniqProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   useEffect(() => {
     const nextUserId = user?.id ?? null;
     if (currentUserIdRef.current !== nextUserId) {
+      flushPending();
       currentUserIdRef.current = nextUserId;
       resetAllAthleteState();
       if (nextUserId) {
@@ -1025,22 +1056,44 @@ export const AthloniqProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const deleteFoodEntry = useCallback(
     (id: string) => {
-      executeOptimisticMutation(
-        () => {
-          const prev = foodEntries;
+      const removedIndex = foodEntries.findIndex((e) => e.id === id);
+      const removedEntry = removedIndex >= 0 ? foodEntries[removedIndex] : null;
+      if (!removedEntry) return;
+      const ownerId = user?.id;
+
+      scheduleDelete({
+        key: `food:${id}`,
+        label: `Removed ${removedEntry.foodName}`,
+        onOptimisticRemove: () => {
           setFoodEntries((curr) => curr.filter((e) => e.id !== id));
-          showToast("Meal entry removed", "info");
-          return prev;
         },
-        (prev) => setFoodEntries(prev),
-        async () => {
-          if (!user?.id || id.includes("-")) return;
-          const foodEntriesRepo = await loadFoodEntriesRepo();
-          await foodEntriesRepo.deleteEntry(user.id, id);
-        }
-      );
+        onRestore: () => {
+          setFoodEntries((curr) => {
+            if (curr.some((e) => e.id === removedEntry.id)) return curr;
+            const next = [...curr];
+            next.splice(Math.min(removedIndex, next.length), 0, removedEntry);
+            return next;
+          });
+        },
+        onCommit: async () => {
+          if (isDemoFixtureActive || !ownerId || id.includes("-")) return;
+          setSyncStatus("syncing");
+          try {
+            const foodEntriesRepo = await loadFoodEntriesRepo();
+            await foodEntriesRepo.deleteEntry(ownerId, id);
+            setSyncStatus("synced");
+          } catch (err: any) {
+            setFoodEntries((curr) =>
+              curr.some((e) => e.id === removedEntry.id) ? curr : [...curr, removedEntry]
+            );
+            setSyncStatus("failed");
+            setSyncError(err?.message || "Sync failed");
+            showToast(`Sync failed: ${err?.message || "Error"}. Rolled back.`, "warning");
+          }
+        },
+      });
     },
-    [foodEntries, executeOptimisticMutation, user?.id, showToast]
+    [foodEntries, isDemoFixtureActive, scheduleDelete, showToast, user?.id]
   );
 
   const getFoodEntriesForDate = useCallback(
@@ -1104,22 +1157,44 @@ export const AthloniqProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const deleteWorkoutSession = useCallback(
     (id: string) => {
-      executeOptimisticMutation(
-        () => {
-          const prev = workoutSessions;
+      const removedIndex = workoutSessions.findIndex((s) => s.id === id);
+      const removedSession = removedIndex >= 0 ? workoutSessions[removedIndex] : null;
+      if (!removedSession) return;
+      const ownerId = user?.id;
+
+      scheduleDelete({
+        key: `workout:${id}`,
+        label: `Removed ${removedSession.title}`,
+        onOptimisticRemove: () => {
           setWorkoutSessions((curr) => curr.filter((s) => s.id !== id));
-          showToast("Workout session removed", "info");
-          return prev;
         },
-        (prev) => setWorkoutSessions(prev),
-        async () => {
-          if (!user?.id || id.includes("-")) return;
-          const workoutSessionsRepo = await loadWorkoutSessionsRepo();
-          await workoutSessionsRepo.deleteSession(user.id, id);
-        }
-      );
+        onRestore: () => {
+          setWorkoutSessions((curr) => {
+            if (curr.some((s) => s.id === removedSession.id)) return curr;
+            const next = [...curr];
+            next.splice(Math.min(removedIndex, next.length), 0, removedSession);
+            return next;
+          });
+        },
+        onCommit: async () => {
+          if (isDemoFixtureActive || !ownerId || id.includes("-")) return;
+          setSyncStatus("syncing");
+          try {
+            const workoutSessionsRepo = await loadWorkoutSessionsRepo();
+            await workoutSessionsRepo.deleteSession(ownerId, id);
+            setSyncStatus("synced");
+          } catch (err: any) {
+            setWorkoutSessions((curr) =>
+              curr.some((s) => s.id === removedSession.id) ? curr : [...curr, removedSession]
+            );
+            setSyncStatus("failed");
+            setSyncError(err?.message || "Sync failed");
+            showToast(`Sync failed: ${err?.message || "Error"}. Rolled back.`, "warning");
+          }
+        },
+      });
     },
-    [workoutSessions, executeOptimisticMutation, user?.id, showToast]
+    [workoutSessions, isDemoFixtureActive, scheduleDelete, showToast, user?.id]
   );
 
   const getTodayWorkout = useCallback(
@@ -1256,22 +1331,44 @@ export const AthloniqProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const deleteActivitySession = useCallback(
     (id: string) => {
-      executeOptimisticMutation(
-        () => {
-          const prev = activitySessions;
+      const removedIndex = activitySessions.findIndex((s) => s.id === id);
+      const removedActivity = removedIndex >= 0 ? activitySessions[removedIndex] : null;
+      if (!removedActivity) return;
+      const ownerId = user?.id;
+
+      scheduleDelete({
+        key: `activity:${id}`,
+        label: `Removed ${removedActivity.activityType} session`,
+        onOptimisticRemove: () => {
           setActivitySessions((curr) => curr.filter((s) => s.id !== id));
-          showToast("Activity session removed", "info");
-          return prev;
         },
-        (prev) => setActivitySessions(prev),
-        async () => {
-          if (!user?.id || id.includes("-")) return;
-          const activitySessionsRepo = await loadActivitySessionsRepo();
-          await activitySessionsRepo.deleteActivity(user.id, id);
-        }
-      );
+        onRestore: () => {
+          setActivitySessions((curr) => {
+            if (curr.some((s) => s.id === removedActivity.id)) return curr;
+            const next = [...curr];
+            next.splice(Math.min(removedIndex, next.length), 0, removedActivity);
+            return next;
+          });
+        },
+        onCommit: async () => {
+          if (isDemoFixtureActive || !ownerId || id.includes("-")) return;
+          setSyncStatus("syncing");
+          try {
+            const activitySessionsRepo = await loadActivitySessionsRepo();
+            await activitySessionsRepo.deleteActivity(ownerId, id);
+            setSyncStatus("synced");
+          } catch (err: any) {
+            setActivitySessions((curr) =>
+              curr.some((s) => s.id === removedActivity.id) ? curr : [...curr, removedActivity]
+            );
+            setSyncStatus("failed");
+            setSyncError(err?.message || "Sync failed");
+            showToast(`Sync failed: ${err?.message || "Error"}. Rolled back.`, "warning");
+          }
+        },
+      });
     },
-    [activitySessions, executeOptimisticMutation, user?.id, showToast]
+    [activitySessions, isDemoFixtureActive, scheduleDelete, showToast, user?.id]
   );
 
   const getActivitiesForDate = useCallback(

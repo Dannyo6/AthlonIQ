@@ -172,7 +172,16 @@ async function runHostedRlsVerification() {
       } else if (table === "workout_template_exercises") {
         // Create template first
         const { data: tmpl } = await clientB.from("workout_templates").insert({ user_id: userB.id, name: "Bravo Parent" }).select().single();
-        insertPayload = { user_id: userB.id, template_id: tmpl?.id, exercise_name: "Bravo Bench" };
+        insertPayload = {
+          user_id: userB.id,
+          template_id: tmpl?.id,
+          exercise_name: "Bravo Bench",
+          category: "compound",
+          target_sets: 3,
+          target_reps_min: 8,
+          target_reps_max: 12,
+          rest_seconds: 90,
+        };
       } else if (table === "workout_sessions") {
         insertPayload = { user_id: userB.id, logged_date: "2026-10-20", title: "Bravo Workout" };
       } else if (table === "exercise_sets") {
@@ -302,7 +311,180 @@ async function runHostedRlsVerification() {
     }
   }
 
-  const expectedTotal = TABLES_TO_TEST.length + 2;
+  // 3. Anonymous (Unauthenticated) Write Rejection Tests
+  console.log("\n--- Anonymous Write Rejection Tests ---");
+  const anonClient = createClient(supabaseUrl, publishableKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+
+  for (const table of [...TABLES_TO_TEST, "exercises"]) {
+    totalTests++;
+    let anonOk = true;
+    let anonFailReason = "";
+    try {
+      const dummyId = "33333333-3333-4333-a333-333333333333";
+      const anonInsertPayload =
+        table === "profiles"
+          ? { id: dummyId, email: "anon@athloniq.invalid" }
+          : table === "exercises"
+          ? { user_id: dummyId, name: "Anon Probe", category: "compound", primary_muscle: "Chest", is_custom: true }
+          : { user_id: dummyId };
+
+      const { error: insErr } = await anonClient.from(table).insert(anonInsertPayload);
+      if (!insErr) {
+        anonOk = false;
+        anonFailReason = `anon INSERT on ${table} succeeded unexpectedly`;
+      }
+
+      const { error: updErr } = await anonClient
+        .from(table)
+        .update({ updated_at: new Date().toISOString() })
+        .neq("id", "00000000-0000-0000-0000-000000000000")
+        .select();
+      if (!updErr) {
+        anonOk = false;
+        anonFailReason = `anon UPDATE on ${table} was not rejected by privilege revocation/RLS`;
+      }
+
+      const { error: delErr } = await anonClient
+        .from(table)
+        .delete()
+        .neq("id", "00000000-0000-0000-0000-000000000000")
+        .select();
+      if (!delErr) {
+        anonOk = false;
+        anonFailReason = `anon DELETE on ${table} was not rejected by privilege revocation/RLS`;
+      }
+    } catch (err) {
+      anonOk = false;
+      anonFailReason = err.message;
+    }
+
+    if (anonOk) {
+      passedTests++;
+      console.log(`  [PASS] anon ${table.padEnd(28)} INSERT/UPDATE/DELETE rejected`);
+    } else {
+      console.error(`  [FAIL] anon ${table.padEnd(28)} ${anonFailReason}`);
+    }
+  }
+
+  // Also check anon RPC execution rejection on save_workout_template
+  totalTests++;
+  const { error: anonRpcErr } = await anonClient.rpc("save_workout_template", {
+    p_id: null,
+    p_name: "Anon Template",
+    p_focus: "Push",
+    p_estimated_duration_min: 30,
+    p_is_starter: false,
+    p_starter_key: null,
+    p_scheduled_weekdays: [],
+    p_exercises: [],
+  });
+  if (anonRpcErr) {
+    passedTests++;
+    console.log("  [PASS] anon RPC save_workout_template   rejected cleanly");
+  } else {
+    console.error("  [FAIL] anon RPC save_workout_template   succeeded unexpectedly");
+  }
+
+  // 4. Dropped Column Defaults Enforcement Tests (food_entries, exercise_sets, workout_template_exercises)
+  console.log("\n--- Column Default Drops & Explicit Field Enforcement Tests ---");
+  const defaultDropChecks = [
+    {
+      label: "food_entries missing provenance",
+      fn: () =>
+        clientB.from("food_entries").insert({
+          user_id: userB.id,
+          logged_date: "2026-10-20",
+          meal_slot: "breakfast",
+          food_name: "Default Probe",
+          serving_label: "100g",
+          calories_kcal: 100,
+          protein_g: 10,
+          carbs_g: 10,
+          fat_g: 2,
+          is_confirmed: true,
+        }),
+    },
+    {
+      label: "food_entries missing is_confirmed",
+      fn: () =>
+        clientB.from("food_entries").insert({
+          user_id: userB.id,
+          logged_date: "2026-10-20",
+          meal_slot: "breakfast",
+          food_name: "Default Probe",
+          serving_label: "100g",
+          calories_kcal: 100,
+          protein_g: 10,
+          carbs_g: 10,
+          fat_g: 2,
+          provenance: "verified_reference",
+        }),
+    },
+    {
+      label: "exercise_sets missing is_completed",
+      fn: async () => {
+        const { data: sess } = await clientB
+          .from("workout_sessions")
+          .insert({ user_id: userB.id, logged_date: "2026-10-20", title: "Default Probe Session" })
+          .select()
+          .single();
+        const res = await clientB.from("exercise_sets").insert({
+          user_id: userB.id,
+          session_id: sess?.id,
+          exercise_name: "Default Probe Lift",
+          set_order: 1,
+          reps: 5,
+          load_kg: 60,
+        });
+        await clientB.from("workout_sessions").delete().eq("id", sess?.id);
+        return res;
+      },
+    },
+  ];
+
+  // Add workout_template_exercises default-drop probes for all 5 columns
+  const { data: probeTmpl } = await clientB
+    .from("workout_templates")
+    .insert({ user_id: userB.id, name: "Default Probe Template" })
+    .select()
+    .single();
+  const baseWte = {
+    user_id: userB.id,
+    template_id: probeTmpl?.id,
+    exercise_name: "Default Probe Ex",
+    category: "compound",
+    target_sets: 3,
+    target_reps_min: 8,
+    target_reps_max: 12,
+    rest_seconds: 90,
+  };
+  for (const omitCol of ["category", "target_sets", "target_reps_min", "target_reps_max", "rest_seconds"]) {
+    const payload = { ...baseWte };
+    delete payload[omitCol];
+    defaultDropChecks.push({
+      label: `workout_template_exercises missing ${omitCol}`,
+      fn: () => clientB.from("workout_template_exercises").insert(payload),
+    });
+  }
+
+  for (const check of defaultDropChecks) {
+    totalTests++;
+    const { error } = await check.fn();
+    if (error && (error.code === "23502" || /null value|not-null/i.test(error.message))) {
+      passedTests++;
+      console.log(`  [PASS] ${check.label.padEnd(48)} blocked by NOT NULL`);
+    } else {
+      console.error(`  [FAIL] ${check.label.padEnd(48)} ${error ? error.message : "insert succeeded using unexpected default!"}`);
+    }
+  }
+
+  if (probeTmpl?.id) {
+    await clientB.from("workout_templates").delete().eq("id", probeTmpl.id);
+  }
+
+  const expectedTotal = TABLES_TO_TEST.length + 2 + (TABLES_TO_TEST.length + 1) + 1 + defaultDropChecks.length;
   console.log("\n================================================================================");
   console.log(`RESULTS: ${passedTests}/${totalTests} security isolation checks PASSED.`);
   console.log("================================================================================");

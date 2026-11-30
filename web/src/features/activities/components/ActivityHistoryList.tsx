@@ -1,8 +1,7 @@
 import React from "react";
-import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { ActivitySession, ActivityType } from "@/types";
-import { Activity, Clock, Filter, MapPin, Trash2 } from "lucide-react";
+import { Clock, Filter, MapPin, Trash2 } from "lucide-react";
 
 interface ActivityHistoryListProps {
   activities: ActivitySession[];
@@ -44,32 +43,21 @@ export const ActivityHistoryList: React.FC<ActivityHistoryListProps> = ({
       </div>
 
       {displayActivities.length === 0 ? (
-        <div className="text-center py-16 text-slate-400 space-y-2">
-          <Activity className="h-12 w-12 mx-auto text-slate-600" />
-          <p>No activities logged yet.</p>
+        <div className="border-y border-athloniq-border py-12 text-center text-slate-400">
+          <p className="text-sm">No activities logged yet.</p>
         </div>
       ) : (
-        [...displayActivities]
-          .sort((a, b) => b.loggedDate.localeCompare(a.loggedDate))
-          .map((session) => (
-            <Card key={session.id} className="flex items-start justify-between gap-3">
-              <div className="flex items-start gap-3 flex-1 min-w-0">
-                <div
-                  className={`p-2.5 rounded-xl border shrink-0 ${
-                    session.activityType === "running"
-                      ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400"
-                      : session.activityType === "badminton"
-                      ? "bg-amber-500/10 border-amber-500/30 text-amber-400"
-                      : session.activityType === "calisthenics"
-                      ? "bg-athloniq-lime/10 border-athloniq-lime/30 text-athloniq-lime"
-                      : "bg-athloniq-surface border-athloniq-border-alt text-slate-300"
-                  }`}
-                >
-                  <Activity className="h-4 w-4" />
-                </div>
+        <div className="divide-y divide-athloniq-border border-y border-athloniq-border">
+          {[...displayActivities]
+            .sort((a, b) => b.loggedDate.localeCompare(a.loggedDate))
+            .map((session) => (
+              <div
+                key={session.id}
+                className="py-3.5 px-1 flex items-start justify-between gap-3"
+              >
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-sm font-bold text-white capitalize">
+                    <span className="text-sm font-semibold text-white capitalize">
                       {session.activityType}
                     </span>
                     {session.activityType === "badminton" && session.matchFormat && (
@@ -81,7 +69,7 @@ export const ActivityHistoryList: React.FC<ActivityHistoryListProps> = ({
                       <Badge variant="lime">{session.skillName}</Badge>
                     )}
                   </div>
-                  <div className="text-[11px] text-slate-400 font-mono mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 tabular-nums">
+                  <div className="text-xs text-slate-400 font-mono mt-1 flex flex-wrap gap-x-3 gap-y-0.5 tabular-nums">
                     <span>{session.loggedDate}</span>
                     <span className="flex items-center gap-1">
                       <Clock className="h-3 w-3" /> {session.durationMinutes} min
@@ -95,7 +83,7 @@ export const ActivityHistoryList: React.FC<ActivityHistoryListProps> = ({
                       <span
                         className={
                           session.paceFormatted
-                            ? "text-emerald-400 font-bold"
+                            ? "text-emerald-400 font-semibold"
                             : "text-slate-500"
                         }
                       >
@@ -112,22 +100,22 @@ export const ActivityHistoryList: React.FC<ActivityHistoryListProps> = ({
                     )}
                   </div>
                   {session.routeOrNotes && (
-                    <div className="text-[11px] text-slate-500 mt-0.5 truncate">
+                    <div className="text-xs text-slate-400 mt-1 truncate">
                       {session.routeOrNotes}
                     </div>
                   )}
                 </div>
+                <button
+                  type="button"
+                  aria-label={`Delete ${session.activityType} session`}
+                  onClick={() => onDelete(session.id)}
+                  className="min-h-[44px] min-w-[44px] flex items-center justify-center p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-400/10 transition-colors shrink-0"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
               </div>
-              <button
-                type="button"
-                aria-label={`Delete ${session.activityType} session`}
-                onClick={() => onDelete(session.id)}
-                className="min-h-[44px] min-w-[44px] flex items-center justify-center p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-400/10 transition-colors shrink-0"
-              >
-                <Trash2 className="h-4 w-4" />
-              </button>
-            </Card>
-          ))
+            ))}
+        </div>
       )}
     </div>
   );

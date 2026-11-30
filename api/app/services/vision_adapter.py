@@ -13,10 +13,13 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 import re
+import time
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional
 
+import httpx
 from fastapi import HTTPException, status
 from google import genai
 from google.genai import errors as genai_errors
@@ -33,7 +36,9 @@ FALLBACK_GEMINI_VISION_MODELS: tuple[str, ...] = (
     "gemini-3.1-flash-lite",
     "gemini-3-flash-preview",
 )
+DEFAULT_VISION_CASCADE_TIMEOUT_SECONDS = 20.0
 _RETRIABLE_API_ERROR_CODES = {404, 429, 500, 502, 503, 504}
+_TIMEOUT_API_ERROR_CODES = {408, 504}
 
 SYSTEM_INSTRUCTION = (
     "You are a specialized sports nutrition AI. Analyze the food in the image. "
@@ -102,6 +107,20 @@ def _is_retriable_model_error(exc: genai_errors.APIError) -> bool:
         return True
     status_name = str(getattr(exc, "status", "") or "").upper()
     return status_name in {"NOT_FOUND", "UNAVAILABLE", "RESOURCE_EXHAUSTED", "INTERNAL"}
+
+
+def _is_timeout_error(exc: Exception) -> bool:
+    """True when exception indicates a request deadline or timeout occurred."""
+    if isinstance(exc, (TimeoutError, httpx.TimeoutException)):
+        return True
+    if isinstance(exc, genai_errors.APIError):
+        code = getattr(exc, "code", None)
+        if code in _TIMEOUT_API_ERROR_CODES:
+            return True
+        status_name = str(getattr(exc, "status", "") or "").upper()
+        if status_name in {"DEADLINE_EXCEEDED", "TIMEOUT"}:
+            return True
+    return False
 
 
 def analyze_meal_image(
@@ -184,8 +203,30 @@ def analyze_meal_image(
     response = None
     model_name = candidate_models[0]
     last_exc: Optional[Exception] = None
+    raw_budget = getattr(
+        settings,
+        "VISION_CASCADE_TIMEOUT_SECONDS",
+        DEFAULT_VISION_CASCADE_TIMEOUT_SECONDS,
+    )
+    total_budget_s = max(
+        0.001,
+        float(raw_budget if raw_budget is not None else DEFAULT_VISION_CASCADE_TIMEOUT_SECONDS),
+    )
+    cascade_deadline = time.monotonic() + total_budget_s
+    timed_out = False
 
     for idx, candidate_model in enumerate(candidate_models):
+        remaining_s = cascade_deadline - time.monotonic()
+        if remaining_s <= 0:
+            timed_out = True
+            logger.warning(
+                "Gemini Vision cascade time budget (%.2fs) exhausted before trying %s.",
+                total_budget_s,
+                candidate_model,
+            )
+            break
+
+        remaining_ms = max(1, math.ceil(remaining_s * 1000))
         try:
             response = client.models.generate_content(
                 model=candidate_model,
@@ -197,6 +238,7 @@ def analyze_meal_image(
                     system_instruction=SYSTEM_INSTRUCTION,
                     response_mime_type="application/json",
                     temperature=0.2,
+                    http_options=types.HttpOptions(timeout=remaining_ms),
                 ),
             )
             model_name = candidate_model
@@ -213,13 +255,31 @@ def analyze_meal_image(
         except genai_errors.APIError as exc:
             last_exc = exc
             has_next = idx + 1 < len(candidate_models)
-            if has_next and _is_retriable_model_error(exc):
+            remaining_after = cascade_deadline - time.monotonic()
+            is_timeout = _is_timeout_error(exc)
+
+            if is_timeout and remaining_after <= 0:
+                timed_out = True
                 logger.warning(
-                    "Gemini model %s unavailable (%s); trying next supported Flash model.",
+                    "Gemini model %s timed out and cascade budget (%.2fs) is exhausted.",
+                    candidate_model,
+                    total_budget_s,
+                )
+                break
+
+            if has_next and (_is_retriable_model_error(exc) or is_timeout) and remaining_after > 0:
+                logger.warning(
+                    "Gemini model %s unavailable (%s); trying next supported Flash model (%.2fs remaining).",
                     candidate_model,
                     getattr(exc, "code", None),
+                    remaining_after,
                 )
                 continue
+
+            if remaining_after <= 0 or is_timeout:
+                timed_out = True
+                break
+
             if allow_fallback:
                 return VisionAnalysisRaw(
                     candidates=[],
@@ -233,6 +293,26 @@ def analyze_meal_image(
                 detail=f"Gemini Vision API call failed: {str(exc)}",
             )
         except Exception as exc:
+            last_exc = exc
+            has_next = idx + 1 < len(candidate_models)
+            remaining_after = cascade_deadline - time.monotonic()
+
+            if _is_timeout_error(exc):
+                if has_next and remaining_after > 0:
+                    logger.warning(
+                        "Gemini model %s timed out; trying next supported Flash model (%.2fs remaining).",
+                        candidate_model,
+                        remaining_after,
+                    )
+                    continue
+                timed_out = True
+                logger.warning(
+                    "Gemini Vision cascade time budget (%.2fs) exceeded on %s.",
+                    total_budget_s,
+                    candidate_model,
+                )
+                break
+
             if allow_fallback:
                 return VisionAnalysisRaw(
                     candidates=[],
@@ -253,6 +333,11 @@ def analyze_meal_image(
                 provider="mock",
                 mode="fallback",
                 model_name=None,
+            )
+        if timed_out:
+            raise HTTPException(
+                status_code=status.HTTP_504_GATEWAY_TIMEOUT,
+                detail=f"Gemini Vision cascade timed out after {total_budget_s:.1f}s budget",
             )
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,

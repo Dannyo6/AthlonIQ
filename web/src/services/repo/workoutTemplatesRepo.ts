@@ -16,13 +16,13 @@ export const TemplateExerciseDbRowSchema = z.object({
   id: z.string().uuid(),
   template_id: z.string().uuid(),
   user_id: z.string().uuid(),
-  exercise_name: z.string(),
-  category: z.string().default("compound"),
+  exercise_name: z.string().min(1),
+  category: z.string().min(1),
   equipment_key: z.string().nullable().default(null),
-  target_sets: z.coerce.number().int().min(1).default(3),
-  target_reps_min: z.coerce.number().int().min(1).default(6),
-  target_reps_max: z.coerce.number().int().min(1).default(12),
-  rest_seconds: z.coerce.number().int().min(0).default(90),
+  target_sets: z.coerce.number().int().min(1),
+  target_reps_min: z.coerce.number().int().min(1),
+  target_reps_max: z.coerce.number().int().min(1),
+  rest_seconds: z.coerce.number().int().min(0),
   sort_order: z.coerce.number().int().min(0).default(0),
 });
 
@@ -36,6 +36,26 @@ export const WorkoutTemplateDbRowSchema = z.object({
   starter_key: z.string().nullable().default(null),
   scheduled_weekdays: z.array(WeekdaySchema).default([]),
 });
+
+export const SaveWorkoutTemplateRpcSchema = z.object({
+  template: WorkoutTemplateDbRowSchema,
+  exercises: z.array(TemplateExerciseDbRowSchema),
+});
+
+const ExplicitExerciseWriteSchema = z
+  .object({
+    exerciseName: z.string().trim().min(1),
+    category: z.string().trim().min(1),
+    equipmentKey: z.string().nullable().optional(),
+    targetSets: z.number().int().min(1),
+    targetRepsMin: z.number().int().min(1),
+    targetRepsMax: z.number().int().min(1),
+    restSeconds: z.number().int().min(0),
+    sortOrder: z.number().int().min(0).optional(),
+  })
+  .refine((ex) => ex.targetRepsMax >= ex.targetRepsMin, {
+    message: "targetRepsMax must be >= targetRepsMin",
+  });
 
 export function mapDbTemplateExerciseToDomain(
   row: z.infer<typeof TemplateExerciseDbRowSchema>
@@ -120,6 +140,9 @@ export const workoutTemplatesRepo = {
     userId: string,
     template: WorkoutTemplate
   ): Promise<WorkoutTemplate> {
+    if (!userId) {
+      throw new Error("[workoutTemplatesRepo] Authenticated userId is required.");
+    }
     if (typeof template.isStarter !== "boolean") {
       throw new Error(
         "[workoutTemplatesRepo] Explicit isStarter boolean is required to save a workout template."
@@ -137,82 +160,40 @@ export const workoutTemplatesRepo = {
       template.starterKey ??
       (template.isStarter && !hasUuid ? template.id : null);
 
-    const templatePayload = {
-      ...(hasUuid ? { id: template.id } : {}),
-      user_id: userId,
-      name: template.name,
-      focus: template.focus,
-      estimated_duration_min: template.estimatedDurationMin ?? null,
-      is_starter: template.isStarter,
-      starter_key: resolvedStarterKey,
-      scheduled_weekdays: validatedWeekdays,
-    };
+    const exercisesPayload = (template.exercises ?? []).map((ex, idx) => {
+      const validEx = ExplicitExerciseWriteSchema.parse(ex);
+      return {
+        exercise_name: validEx.exerciseName,
+        category: validEx.category,
+        equipment_key: validEx.equipmentKey ?? null,
+        target_sets: validEx.targetSets,
+        target_reps_min: validEx.targetRepsMin,
+        target_reps_max: validEx.targetRepsMax,
+        rest_seconds: validEx.restSeconds,
+        sort_order: validEx.sortOrder !== undefined ? validEx.sortOrder : idx + 1,
+      };
+    });
 
-    const query =
-      !hasUuid && resolvedStarterKey
-        ? supabase
-            .from("workout_templates")
-            .upsert(templatePayload, { onConflict: "user_id,starter_key" })
-        : supabase.from("workout_templates").upsert(templatePayload);
+    const { data, error } = await supabase.rpc("save_workout_template", {
+      p_id: hasUuid ? template.id : null,
+      p_name: template.name,
+      p_focus: template.focus,
+      p_estimated_duration_min: template.estimatedDurationMin ?? null,
+      p_is_starter: template.isStarter,
+      p_starter_key: resolvedStarterKey,
+      p_scheduled_weekdays: validatedWeekdays,
+      p_exercises: exercisesPayload,
+    });
 
-    const { data: savedTemplateRow, error: tErr } = await query
-      .select()
-      .single();
-
-    if (tErr) {
-      throw new Error(`[workoutTemplatesRepo] Error saving template: ${tErr.message}`);
+    if (error) {
+      throw new Error(`[workoutTemplatesRepo] Error saving template: ${error.message}`);
     }
 
-    const validatedTemplate = WorkoutTemplateDbRowSchema.parse(savedTemplateRow);
-    const assignedTemplateId = validatedTemplate.id;
-
-    // Delete existing template exercises to ensure clean atomic sync
-    const { error: delErr } = await supabase
-      .from("workout_template_exercises")
-      .delete()
-      .eq("template_id", assignedTemplateId)
-      .eq("user_id", userId);
-
-    if (delErr) {
-      throw new Error(
-        `[workoutTemplatesRepo] Error clearing template exercises: ${delErr.message}`
-      );
-    }
-
-    const savedExercises: TemplateExercise[] = [];
-    if (template.exercises && template.exercises.length > 0) {
-      const exercisesPayload = template.exercises.map((ex, idx) => ({
-        template_id: assignedTemplateId,
-        user_id: userId,
-        exercise_name: ex.exerciseName,
-        category: ex.category || "compound",
-        equipment_key: ex.equipmentKey ?? null,
-        target_sets: ex.targetSets,
-        target_reps_min: ex.targetRepsMin,
-        target_reps_max: ex.targetRepsMax,
-        rest_seconds: ex.restSeconds,
-        sort_order: ex.sortOrder !== undefined ? ex.sortOrder : idx + 1,
-      }));
-
-      const { data: exRows, error: exErr } = await supabase
-        .from("workout_template_exercises")
-        .insert(exercisesPayload)
-        .select();
-
-      if (exErr) {
-        throw new Error(
-          `[workoutTemplatesRepo] Error saving template exercises: ${exErr.message}`
-        );
-      }
-
-      (exRows || []).forEach((row) => {
-        savedExercises.push(
-          mapDbTemplateExerciseToDomain(TemplateExerciseDbRowSchema.parse(row))
-        );
-      });
-    }
-
-    return mapDbTemplateToDomain(validatedTemplate, savedExercises);
+    const parsed = SaveWorkoutTemplateRpcSchema.parse(data);
+    return mapDbTemplateToDomain(
+      parsed.template,
+      parsed.exercises.map(mapDbTemplateExerciseToDomain)
+    );
   },
 
   async deleteTemplate(userId: string, templateId: string): Promise<void> {

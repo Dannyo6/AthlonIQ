@@ -1,9 +1,8 @@
 import React from "react";
-import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { ActivityType, BadmintonFormat } from "@/types";
 import { PaceResult } from "@/lib/calculations";
-import { Plus, Zap } from "lucide-react";
+import { Zap } from "lucide-react";
 import { BADMINTON_FORMATS, CALISTHENICS_SKILLS, EFFORT_LABELS } from "../constants";
 import { ActivitySportSelector } from "./ActivitySportSelector";
 
@@ -65,11 +64,12 @@ export const ActivityLogForm: React.FC<ActivityLogFormProps> = ({
   onCancel,
 }) => {
   return (
-    <Card spotlight className="space-y-4">
+    <section
+      data-surface="raised"
+      className="rounded-xl bg-athloniq-card border border-athloniq-lime/35 p-4 sm:p-5 space-y-4"
+    >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-athloniq-border pb-3 gap-3">
-        <h3 className="text-sm font-bold text-white flex items-center gap-2">
-          <Plus className="h-4 w-4 text-athloniq-lime" /> Log New Activity
-        </h3>
+        <h3 className="text-sm font-semibold text-white">Log new activity</h3>
         <ActivitySportSelector activeMode={activeMode} onSelectMode={onModeChange} />
       </div>
 
@@ -290,6 +290,6 @@ export const ActivityLogForm: React.FC<ActivityLogFormProps> = ({
           Cancel
         </Button>
       </div>
-    </Card>
+    </section>
   );
 };

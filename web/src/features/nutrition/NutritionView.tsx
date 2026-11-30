@@ -1,6 +1,5 @@
 import React, { useState, useMemo } from "react";
 import { useAthloniqState } from "@/hooks/useAthloniqState";
-import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { calculateDailyNutritionTotals } from "@/lib/calculations";
 import { resolveDateInTimezone } from "@/lib/weeklyConsistency";
 import { FoodEntry, MealSlot, FoodProvenance } from "@/types";
@@ -27,7 +26,6 @@ export const NutritionView: React.FC = () => {
   } = useAthloniqState();
 
   const timezone = preferences?.timezone ?? "Asia/Kolkata";
-  const prefersReduced = usePrefersReducedMotion();
 
   const [selectedDate, setSelectedDate] = useState<string>(() =>
     resolveDateInTimezone(undefined, timezone)
@@ -141,7 +139,6 @@ export const NutritionView: React.FC = () => {
   const handleOpenAddForSlot = (slot: MealSlot) => {
     setSelectedSlot(slot);
     setShowAddPanel(true);
-    window.scrollTo({ top: 0, behavior: prefersReduced ? "auto" : "smooth" });
   };
 
   return (

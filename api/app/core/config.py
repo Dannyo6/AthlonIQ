@@ -34,6 +34,7 @@ class Settings(BaseSettings):
     GEMINI_API_KEY: str = ""
     GEMINI_MODEL: str = "gemini-3.8-flash"
     VISION_PROVIDER: str = "gemini"
+    VISION_CASCADE_TIMEOUT_SECONDS: float = 20.0
 
     # Rate Limiting & Trusted Proxy Configuration
     TRUSTED_PROXIES: Union[List[str], str] = [

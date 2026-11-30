@@ -46,6 +46,7 @@ BEGIN
         SELECT 1
         FROM pg_constraint
         WHERE conname = 'workout_templates_scheduled_weekdays_check'
+          AND conrelid = 'public.workout_templates'::regclass
     ) THEN
         ALTER TABLE public.workout_templates
             ADD CONSTRAINT workout_templates_scheduled_weekdays_check

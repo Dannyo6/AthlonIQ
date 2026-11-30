@@ -9,6 +9,7 @@ import {
 } from "react-router-dom";
 import { BRAND_CONFIG } from "@/config/brand";
 import { AthloniqProvider, useAthloniqState } from "@/hooks/useAthloniqState";
+import { flushAllDeferredDeletes } from "@/hooks/useDeferredDelete";
 import { useAuth } from "@/features/auth/AuthContext";
 import { SignInView } from "@/features/auth/SignInView";
 import { RouteLoadingSkeleton } from "@/components/ui/RouteLoadingSkeleton";
@@ -105,6 +106,7 @@ const AppShell: React.FC = () => {
   });
 
   const accountMenuRef = useRef<HTMLDivElement>(null);
+  const lastPathnameRef = useRef<string>(useLocation().pathname);
   const demoEnabled = import.meta.env.VITE_ENABLE_DEMO === "true";
 
   const location = useLocation();
@@ -139,9 +141,13 @@ const AppShell: React.FC = () => {
     }
   }, [brandIntroClass]);
 
-  // Document title and heading focus management per route
+  // Document title, deferred delete route flush, and heading focus management per route
   useEffect(() => {
     const currentPath = location.pathname;
+    if (lastPathnameRef.current !== currentPath) {
+      flushAllDeferredDeletes();
+      lastPathnameRef.current = currentPath;
+    }
     document.title = ROUTE_TITLES[currentPath] || "AthlonIQ";
 
     requestAnimationFrame(() => {
@@ -342,14 +348,25 @@ const AppShell: React.FC = () => {
               {toast.type === "info" && <Info className="h-4 w-4 shrink-0 text-athloniq-lime" />}
               <span className="text-xs font-semibold text-slate-100 truncate">{toast.message}</span>
             </div>
-            <button
-              type="button"
-              onClick={hideToast}
-              className="p-1 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white shrink-0"
-              aria-label="Dismiss notification"
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
+            <div className="flex items-center gap-1.5 shrink-0">
+              {toast.actionLabel && toast.onAction && (
+                <button
+                  type="button"
+                  onClick={() => toast.onAction?.()}
+                  className="min-h-[44px] px-2.5 rounded-lg text-xs font-bold text-athloniq-lime hover:bg-white/10 transition-colors"
+                >
+                  {toast.actionLabel}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={hideToast}
+                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg hover:bg-white/10 text-slate-400 hover:text-white shrink-0"
+                aria-label="Dismiss notification"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -630,6 +647,7 @@ const AppShell: React.FC = () => {
               role="menuitem"
               onClick={() => {
                 setAccountMenuOpen(false);
+                flushAllDeferredDeletes();
                 signOut();
               }}
               className="w-full min-h-[44px] px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-rose-400 hover:bg-rose-500/10 flex items-center gap-2.5 transition-colors"

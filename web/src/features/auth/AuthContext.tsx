@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useState, useCallback } fr
 import { User, Session, AuthError } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import { queryClient } from "@/lib/queryClient";
+import { flushAllDeferredDeletes } from "@/hooks/useDeferredDelete";
 
 export interface AuthContextValue {
   user: User | null;
@@ -172,6 +173,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const signOut = useCallback(async () => {
+    flushAllDeferredDeletes();
     clearExplicitSignInIntent();
     queryClient.clear();
     const { error } = await supabase.auth.signOut();

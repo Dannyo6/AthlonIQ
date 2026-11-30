@@ -585,4 +585,122 @@ describe("WorkoutsView & Split Components Test Suite", () => {
       expect(rirInputs[0]).toHaveValue(0);
     });
   });
+
+  // =========================================================================
+  // 10. LoadStepper (minIncrementKg), Finish Confirm Sheet & Tap Controls
+  // =========================================================================
+  describe("10. LoadStepper, Finish Confirm Sheet & Tap-Only Set Controls", () => {
+    it("steps load by equipment minIncrementKg via LoadStepper and disables steppers when null", () => {
+      setupStateMock({
+        profile: { equipmentConfirmed: true },
+        equipment: confirmedEquipmentWithLimits,
+      });
+
+      const { unmount } = render(
+        <MemoryRouter>
+          <UnsavedWorkProvider>
+            <WorkoutsView now="2026-11-25T12:00:00+05:30" />
+          </UnsavedWorkProvider>
+        </MemoryRouter>
+      );
+
+      fireEvent.click(screen.getAllByRole("button", { name: /Start This Template/i })[0]);
+
+      const incButtons = screen.getAllByRole("button", { name: /Increase load/i });
+      const decButtons = screen.getAllByRole("button", { name: /Decrease load/i });
+      const loadInputs = screen.getAllByLabelText("Load (kg)");
+
+      expect(incButtons[0].className).toContain("min-h-[44px]");
+      expect(incButtons[0]).not.toBeDisabled();
+
+      fireEvent.click(incButtons[0]);
+      expect(loadInputs[0]).toHaveValue(2.5);
+      fireEvent.click(incButtons[0]);
+      expect(loadInputs[0]).toHaveValue(5);
+      fireEvent.click(decButtons[0]);
+      expect(loadInputs[0]).toHaveValue(2.5);
+      unmount();
+
+      // When minIncrementKg is null, steppers must be disabled instead of inventing 2.5
+      setupStateMock({
+        profile: { equipmentConfirmed: true },
+        equipment: [
+          {
+            id: "eq-1",
+            itemKey: "free_weights_70kg",
+            itemName: "Free Weights",
+            maxLoadKg: 70,
+            minIncrementKg: null,
+            isAvailable: true,
+            isConfirmed: true,
+          },
+          {
+            id: "eq-2",
+            itemKey: "bench",
+            itemName: "Bench",
+            maxLoadKg: 100,
+            minIncrementKg: null,
+            isAvailable: true,
+            isConfirmed: true,
+          },
+        ],
+      });
+
+      render(
+        <MemoryRouter>
+          <UnsavedWorkProvider>
+            <WorkoutsView now="2026-11-25T12:00:00+05:30" />
+          </UnsavedWorkProvider>
+        </MemoryRouter>
+      );
+      fireEvent.click(screen.getAllByRole("button", { name: /Start This Template/i })[0]);
+      expect(screen.getAllByRole("button", { name: /Increase load/i })[0]).toBeDisabled();
+    });
+
+    it("opens Finish Confirm Sheet with session summary before saving and cancels cleanly", () => {
+      const addSpy = vi.fn();
+      setupStateMock({
+        profile: { equipmentConfirmed: true },
+        equipment: confirmedEquipmentWithLimits,
+        addWorkoutSession: addSpy,
+      });
+
+      const { container } = render(
+        <MemoryRouter>
+          <UnsavedWorkProvider>
+            <WorkoutsView now="2026-11-25T12:00:00+05:30" />
+          </UnsavedWorkProvider>
+        </MemoryRouter>
+      );
+
+      // No draggable attributes anywhere in Strength tab
+      expect(container.querySelectorAll("[draggable='true']").length).toBe(0);
+
+      fireEvent.click(screen.getAllByRole("button", { name: /Start This Template/i })[0]);
+
+      const loadInputs = screen.getAllByLabelText("Load (kg)");
+      const repsInputs = screen.getAllByLabelText("Reps");
+      const doneCheckboxes = screen.getAllByLabelText("Set completed");
+      fireEvent.change(loadInputs[0], { target: { value: "60" } });
+      fireEvent.change(repsInputs[0], { target: { value: "8" } });
+      fireEvent.click(doneCheckboxes[0]);
+
+      fireEvent.click(screen.getByRole("button", { name: /Finish Session/i }));
+      expect(addSpy).not.toHaveBeenCalled();
+
+      const confirmDialog = screen.getByRole("dialog", { name: /Finish Workout Session/i });
+      expect(confirmDialog).toBeInTheDocument();
+      expect(confirmDialog).toHaveTextContent(/480 kg/i);
+
+      // Cancel returns to session
+      fireEvent.click(screen.getByRole("button", { name: /Back to Session/i }));
+      expect(screen.queryByRole("dialog", { name: /Finish Workout Session/i })).not.toBeInTheDocument();
+      expect(addSpy).not.toHaveBeenCalled();
+
+      // Confirm saves session
+      fireEvent.click(screen.getByRole("button", { name: /Finish Session/i }));
+      fireEvent.click(screen.getByRole("button", { name: /Confirm & Save/i }));
+      expect(addSpy).toHaveBeenCalledTimes(1);
+    });
+  });
 });

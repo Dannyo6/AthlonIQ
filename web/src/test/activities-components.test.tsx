@@ -224,4 +224,20 @@ describe("ActivitiesView & Split Components (UI-8B)", () => {
     fireEvent.click(screen.getByRole("button", { name: /^Cancel$/i }));
     expect(screen.getByTestId("activity-dirty")).toHaveTextContent("CLEAN");
   });
+
+  it("renders RubberSegment for <= 4 sports in Cardio & Sports tab without icon-tile headers", () => {
+    const { container } = render(
+      <MemoryRouter>
+        <ActivitiesView />
+      </MemoryRouter>
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Log Activity/i }));
+    const group = screen.getByRole("group", { name: /Activity Sport Mode/i });
+    const sportButtons = group.querySelectorAll("button");
+    expect(sportButtons.length).toBeLessThanOrEqual(4);
+    expect(sportButtons.length).toBe(4);
+    expect(group.getAttribute("data-primitive")).toBe("rubber-segment");
+    expect(container.querySelectorAll('[data-surface="raised"]').length).toBeLessThanOrEqual(1);
+  });
 });

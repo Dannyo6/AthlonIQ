@@ -61,11 +61,11 @@ describe("Workout Templates Repo Persistence, Rollback & Provenance Contract", (
   });
 
   // =========================================================================
-  // 1. Repo Save (explicit fields, RLS user_id, weekday schedule)
+  // 1. Atomic RPC Save (explicit fields, no client user_id spoof, Mon-Sun schedule)
   // =========================================================================
-  it("workoutTemplatesRepo.saveTemplate persists explicit fields and scheduled_weekdays to workout_templates", async () => {
-    let capturedUpsertPayload: any = null;
-    let capturedConflictOpts: any = null;
+  it("workoutTemplatesRepo.saveTemplate calls save_workout_template RPC with explicit fields and no user_id parameter", async () => {
+    let capturedRpcName: string | null = null;
+    let capturedRpcArgs: any = null;
 
     const savedRow = {
       id: MOCK_TEMPLATE_UUID,
@@ -92,32 +92,14 @@ describe("Workout Templates Repo Persistence, Rollback & Provenance Contract", (
       sort_order: 1,
     };
 
-    vi.spyOn(supabase, "from").mockImplementation((table: string) => {
-      if (table === "workout_templates") {
-        const builder: any = {
-          upsert: vi.fn((payload: any, opts?: any) => {
-            capturedUpsertPayload = payload;
-            capturedConflictOpts = opts;
-            return builder;
-          }),
-          select: vi.fn(() => builder),
-          single: vi.fn().mockResolvedValue({ data: savedRow, error: null }),
-        };
-        return builder;
-      }
-      if (table === "workout_template_exercises") {
-        const builder: any = {
-          delete: vi.fn(() => builder),
-          eq: vi.fn(() => builder),
-          insert: vi.fn(() => builder),
-          select: vi.fn().mockResolvedValue({ data: [savedExerciseRow], error: null }),
-          then: (resolve: any) =>
-            Promise.resolve({ error: null }).then(resolve),
-        };
-        return builder;
-      }
-      throw new Error(`Unexpected table ${table}`);
-    });
+    const rpcSpy = vi.spyOn(supabase, "rpc").mockImplementation(((fn: string, args?: any) => {
+      capturedRpcName = fn;
+      capturedRpcArgs = args;
+      return Promise.resolve({
+        data: { template: savedRow, exercises: [savedExerciseRow] },
+        error: null,
+      }) as any;
+    }) as any);
 
     const inputTemplate: WorkoutTemplate = {
       id: "tmpl-upper-a",
@@ -147,21 +129,67 @@ describe("Workout Templates Repo Persistence, Rollback & Provenance Contract", (
       inputTemplate
     );
 
-    expect(capturedConflictOpts).toEqual({ onConflict: "user_id,starter_key" });
-    expect(capturedUpsertPayload).toEqual({
-      user_id: MOCK_USER_ID,
-      name: "Edited Upper A",
-      focus: "Chest & Back",
-      estimated_duration_min: 55,
-      is_starter: true,
-      starter_key: "tmpl-upper-a",
-      scheduled_weekdays: ["Mon", "Thu"],
+    expect(rpcSpy).toHaveBeenCalledTimes(1);
+    expect(capturedRpcName).toBe("save_workout_template");
+    expect(capturedRpcArgs).not.toHaveProperty("p_user_id");
+    expect(capturedRpcArgs).not.toHaveProperty("user_id");
+    expect(capturedRpcArgs).toEqual({
+      p_id: null,
+      p_name: "Edited Upper A",
+      p_focus: "Chest & Back",
+      p_estimated_duration_min: 55,
+      p_is_starter: true,
+      p_starter_key: "tmpl-upper-a",
+      p_scheduled_weekdays: ["Mon", "Thu"],
+      p_exercises: [
+        {
+          exercise_name: "Barbell Bench Press",
+          category: "compound",
+          equipment_key: "bench",
+          target_sets: 4,
+          target_reps_min: 6,
+          target_reps_max: 10,
+          rest_seconds: 120,
+          sort_order: 1,
+        },
+      ],
     });
     expect(saved.id).toBe(MOCK_TEMPLATE_UUID);
     expect(saved.scheduledWeekdays).toEqual(["Mon", "Thu"]);
     expect(saved.isStarter).toBe(true);
     expect(saved.starterKey).toBe("tmpl-upper-a");
     expect(saved.exercises).toHaveLength(1);
+  });
+
+  it("workoutTemplatesRepo.saveTemplate rejects missing explicit exercise targets without silent defaults", async () => {
+    const rpcSpy = vi.spyOn(supabase, "rpc");
+
+    const invalidTemplate = {
+      id: "tmpl-bad",
+      name: "Missing Targets",
+      focus: "Push",
+      isStarter: false,
+      starterKey: null,
+      scheduledWeekdays: ["Mon"],
+      exercises: [
+        {
+          id: "e1",
+          exerciseName: "Bench Press",
+          category: "",
+          equipmentKey: "bench",
+          targetSets: 3,
+          targetRepsMin: 8,
+          targetRepsMax: 12,
+          restSeconds: 90,
+          sortOrder: 1,
+        },
+      ],
+    } as WorkoutTemplate;
+
+    await expect(
+      workoutTemplatesRepo.saveTemplate(MOCK_USER_ID, invalidTemplate)
+    ).rejects.toThrow();
+    expect(rpcSpy).not.toHaveBeenCalled();
   });
 
   // =========================================================================
@@ -171,6 +199,43 @@ describe("Workout Templates Repo Persistence, Rollback & Provenance Contract", (
     // In-memory mocked Postgres table rows surviving provider remount ("refresh")
     let persistedTemplates: any[] = [];
     let persistedExercises: any[] = [];
+
+    vi.spyOn(supabase, "rpc").mockImplementation(((fn: string, args?: any) => {
+      if (fn !== "save_workout_template") {
+        return Promise.resolve({ data: null, error: new Error(`Unexpected rpc ${fn}`) }) as any;
+      }
+      const nextTemplate = {
+        id: args.p_id || MOCK_TEMPLATE_UUID,
+        user_id: MOCK_USER_ID,
+        name: args.p_name,
+        focus: args.p_focus,
+        estimated_duration_min: args.p_estimated_duration_min,
+        is_starter: args.p_is_starter,
+        starter_key: args.p_starter_key,
+        scheduled_weekdays: args.p_scheduled_weekdays,
+      };
+      const idx = persistedTemplates.findIndex(
+        (r) =>
+          r.id === nextTemplate.id ||
+          (nextTemplate.starter_key && r.starter_key === nextTemplate.starter_key)
+      );
+      if (idx >= 0) {
+        persistedTemplates[idx] = nextTemplate;
+      } else {
+        persistedTemplates.push(nextTemplate);
+      }
+      const nextExercises = (args.p_exercises || []).map((ex: any, i: number) => ({
+        id: `019488a0-7f28-7a54-8e47-cf42861e610${i}`,
+        template_id: nextTemplate.id,
+        user_id: MOCK_USER_ID,
+        ...ex,
+      }));
+      persistedExercises = nextExercises;
+      return Promise.resolve({
+        data: { template: nextTemplate, exercises: nextExercises },
+        error: null,
+      }) as any;
+    }) as any);
 
     vi.spyOn(supabase, "from").mockImplementation((table: string) => {
       const baseBuilder: any = {
@@ -191,32 +256,10 @@ describe("Workout Templates Repo Persistence, Rollback & Provenance Contract", (
         return baseBuilder;
       }
       if (table === "workout_templates") {
-        let lastRow: any = null;
         const tplBuilder: any = {
           select: vi.fn(() => tplBuilder),
           eq: vi.fn(() => tplBuilder),
           order: vi.fn().mockResolvedValue({ data: persistedTemplates, error: null }),
-          upsert: vi.fn((payload: any) => {
-            lastRow = {
-              id: payload.id || MOCK_TEMPLATE_UUID,
-              ...payload,
-            };
-            const idx = persistedTemplates.findIndex(
-              (r) =>
-                r.id === lastRow.id ||
-                (lastRow.starter_key && r.starter_key === lastRow.starter_key)
-            );
-            if (idx >= 0) {
-              persistedTemplates[idx] = lastRow;
-            } else {
-              persistedTemplates.push(lastRow);
-            }
-            return tplBuilder;
-          }),
-          single: vi.fn().mockImplementation(async () => ({
-            data: lastRow,
-            error: null,
-          })),
         };
         return tplBuilder;
       }
@@ -226,24 +269,6 @@ describe("Workout Templates Repo Persistence, Rollback & Provenance Contract", (
           eq: vi.fn(() => exBuilder),
           in: vi.fn(() => exBuilder),
           order: vi.fn().mockResolvedValue({ data: persistedExercises, error: null }),
-          delete: vi.fn(() => ({
-            eq: vi.fn(() => ({
-              eq: vi.fn().mockImplementation(async () => {
-                persistedExercises = [];
-                return { error: null };
-              }),
-            })),
-          })),
-          insert: vi.fn((rows: any[]) => {
-            const withIds = rows.map((r, i) => ({
-              id: `019488a0-7f28-7a54-8e47-cf42861e610${i}`,
-              ...r,
-            }));
-            persistedExercises = withIds;
-            return {
-              select: vi.fn().mockResolvedValue({ data: withIds, error: null }),
-            };
-          }),
         };
         return exBuilder;
       }

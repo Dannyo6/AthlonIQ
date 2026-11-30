@@ -11,6 +11,7 @@ import { NutritionPreviousDayReview } from "@/features/nutrition/components/Nutr
 import { NutritionAddPanel } from "@/features/nutrition/components/NutritionAddPanel";
 import { NutritionCustomFoodModal } from "@/features/nutrition/components/NutritionCustomFoodModal";
 import { NutritionEditEntryModal } from "@/features/nutrition/components/NutritionEditEntryModal";
+import { MealPhotoUploader } from "@/features/nutrition/components/MealPhotoUploader";
 import { CandidateReviewForm } from "@/features/nutrition/components/CandidateReviewForm";
 import {
   MacroFields,
@@ -766,6 +767,84 @@ describe("Nutrition Components & Ergonomics Test Suite", () => {
       const resolved = resolveDateInTimezone(sampleUtc, "Asia/Kolkata");
       expect(resolved).toBe("2026-10-21");
       expect(typeof resolveDateInTimezone).toBe("function");
+    });
+  });
+
+  // =========================================================================
+  // 10. Ledger Grammar, Bottom-Sheet Add Panel & Google Photo Notice
+  // =========================================================================
+  describe("10. Ledger Grammar, Bottom Sheet & Photo Privacy Notice", () => {
+    it("renders NutritionAddPanel as an accessible bottom sheet dialog on mobile and closes on Escape", () => {
+      const onClose = vi.fn();
+      render(
+        <MemoryRouter>
+          <UnsavedWorkProvider>
+            <NutritionAddPanel
+              isOpen={true}
+              onClose={onClose}
+              selectedDate="2026-10-20"
+              selectedSlot="breakfast"
+              onSlotChange={vi.fn()}
+              onAddEntry={vi.fn()}
+              onOpenCustomModal={vi.fn()}
+              onOpenPhotoModal={vi.fn()}
+            />
+          </UnsavedWorkProvider>
+        </MemoryRouter>
+      );
+
+      const dialog = screen.getByRole("dialog", { name: /Add Meal Entry/i });
+      expect(dialog).toBeInTheDocument();
+      expect(dialog.className).toContain("rounded-t-2xl");
+
+      fireEvent.keyDown(document, { key: "Escape" });
+      expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it("renders a one-line note that uploaded meal photos are sent to Google for analysis", () => {
+      render(
+        <MemoryRouter>
+          <UnsavedWorkProvider>
+            <MealPhotoUploader
+              isOpen={true}
+              onClose={vi.fn()}
+              selectedDate="2026-10-20"
+              selectedSlot="lunch"
+            />
+          </UnsavedWorkProvider>
+        </MemoryRouter>
+      );
+
+      expect(
+        screen.getByText(/sent to Google.*analysis/i)
+      ).toBeInTheDocument();
+    });
+
+    it("limits Fuel ledger sections to at most one raised surface", () => {
+      const { container } = render(
+        <MemoryRouter>
+          <UnsavedWorkProvider>
+            <NutritionDateNav
+              selectedDate="2026-10-20"
+              onDateChange={vi.fn()}
+              timezone="Asia/Kolkata"
+              onOpenPhotoModal={vi.fn()}
+              onToggleAddPanel={vi.fn()}
+              showAddPanel={false}
+            />
+            <NutritionMealEntries
+              entries={[]}
+              activeTab="all"
+              onEditEntry={vi.fn()}
+              onDuplicateEntry={vi.fn()}
+              onDeleteEntry={vi.fn()}
+              onAddClick={vi.fn()}
+            />
+          </UnsavedWorkProvider>
+        </MemoryRouter>
+      );
+
+      expect(container.querySelectorAll('[data-surface="raised"]').length).toBeLessThanOrEqual(1);
     });
   });
 });

@@ -290,37 +290,32 @@ export const MealPhotoUploader: React.FC<MealPhotoUploaderProps> = ({
       >
         {/* Modal Header */}
         <div className="flex items-start sm:items-center justify-between gap-3 px-4 sm:px-6 py-4 border-b border-athloniq-border bg-athloniq-card">
-          <div className="flex items-start sm:items-center gap-2.5 min-w-0 flex-1">
-            <div className="p-2 rounded-xl bg-athloniq-lime/15 border border-athloniq-lime/30 text-athloniq-lime shrink-0">
-              <Camera className="h-5 w-5" aria-hidden="true" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <h3
-                id="vision-modal-title"
-                className="text-base font-black text-white flex flex-wrap items-center gap-2"
+          <div className="min-w-0 flex-1">
+            <h3
+              id="vision-modal-title"
+              className="text-base font-bold text-white flex flex-wrap items-center gap-2"
+            >
+              <span className="shrink-0">AthlonIQ Vision AI</span>
+              <span
+                data-testid="vision-provider-badge"
+                className={`whitespace-nowrap shrink-0 text-[10px] font-mono px-2.5 py-0.5 rounded-full border tabular-nums ${
+                  visionProvider.toLowerCase().includes("live")
+                    ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/30"
+                    : visionProvider.toLowerCase().includes("fallback")
+                    ? "bg-amber-500/20 text-amber-300 border-amber-500/30"
+                    : visionProvider.toLowerCase().includes("demo")
+                    ? "bg-athloniq-lime/15 text-athloniq-lime border-athloniq-lime/30"
+                    : visionProvider === "Provider not reported"
+                    ? "bg-athloniq-surface text-slate-300 border-athloniq-border-alt"
+                    : "bg-athloniq-surface text-athloniq-lime border-athloniq-lime/30"
+                }`}
               >
-                <span className="shrink-0">AthlonIQ Vision AI</span>
-                <span
-                  data-testid="vision-provider-badge"
-                  className={`whitespace-nowrap shrink-0 text-[10px] font-mono px-2.5 py-0.5 rounded-full border tabular-nums ${
-                    visionProvider.toLowerCase().includes("live")
-                      ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/30"
-                      : visionProvider.toLowerCase().includes("fallback")
-                      ? "bg-amber-500/20 text-amber-300 border-amber-500/30"
-                      : visionProvider.toLowerCase().includes("demo")
-                      ? "bg-athloniq-lime/15 text-athloniq-lime border-athloniq-lime/30"
-                      : visionProvider === "Provider not reported"
-                      ? "bg-athloniq-surface text-slate-300 border-athloniq-border-alt"
-                      : "bg-athloniq-surface text-athloniq-lime border-athloniq-lime/30"
-                  }`}
-                >
-                  {visionProvider}
-                </span>
-              </h3>
-              <p className="text-xs text-slate-400 mt-0.5">
-                Snap or upload your meal for instant Indian catalog & macro mapping
-              </p>
-            </div>
+                {visionProvider}
+              </span>
+            </h3>
+            <p className="text-xs text-slate-400 mt-0.5">
+              Snap or upload your meal for Indian catalog and macro mapping.
+            </p>
           </div>
           <button
             type="button"
@@ -502,6 +497,10 @@ export const MealPhotoUploader: React.FC<MealPhotoUploaderProps> = ({
                   Automatic Indian Culinary Detection
                 </div>
               </div>
+
+              <p className="text-xs text-slate-400 text-center">
+                Selected photo is sent to Google for meal analysis.
+              </p>
 
               {/* Demo Quick Test Presets */}
               <div className="space-y-2 pt-1">

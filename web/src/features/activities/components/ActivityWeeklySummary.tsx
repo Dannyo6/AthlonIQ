@@ -47,15 +47,15 @@ export const ActivityWeeklySummary: React.FC<ActivityWeeklySummaryProps> = ({
   ];
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+    <div className="grid grid-cols-2 md:grid-cols-4 border-y border-athloniq-border divide-y md:divide-y-0 md:divide-x divide-athloniq-border">
       {tiles.map(({ label, count, sub, color }) => (
         <div
           key={label}
-          className="p-4 rounded-2xl bg-athloniq-card border border-athloniq-border text-center"
+          className="py-3.5 px-3 text-center"
         >
-          <div className={`text-3xl font-black font-mono tabular-nums ${color}`}>{count}</div>
-          <div className="text-xs font-bold text-white mt-0.5">{label}</div>
-          <div className="text-[11px] text-slate-400 font-mono tabular-nums">{sub}</div>
+          <div className={`text-2xl sm:text-3xl font-black font-mono tabular-nums ${color}`}>{count}</div>
+          <div className="text-xs font-semibold text-white mt-0.5">{label}</div>
+          <div className="text-xs text-slate-400 font-mono tabular-nums">{sub}</div>
         </div>
       ))}
     </div>

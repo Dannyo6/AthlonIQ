@@ -211,6 +211,79 @@ class TestVisionAdapter:
         assert result.candidates == []
         mock_get_client.assert_not_called()
 
+    @patch("app.services.vision_adapter.get_gemini_client")
+    def test_analyze_meal_image_shares_single_time_budget_across_cascade(self, mock_get_client, monkeypatch):
+        """Each fallback model receives only the remaining cascade budget in HttpOptions.timeout."""
+        monkeypatch.setattr(settings, "VISION_CASCADE_TIMEOUT_SECONDS", 10.0)
+        monkeypatch.setattr(settings, "GEMINI_MODEL", "gemini-3.8-flash")
+
+        # Monotonic clock progression: start=100.0, before model 1=100.0 (10000ms),
+        # after model 1 error=106.0, before model 2=106.0 (4000ms)
+        ticks = iter([100.0, 100.0, 106.0, 106.0])
+        monkeypatch.setattr("app.services.vision_adapter.time.monotonic", lambda: next(ticks))
+
+        mock_response = MagicMock()
+        mock_response.text = json.dumps([
+            {"food_name": "Roti", "estimated_serving": "2 rotis", "confidence": "high"},
+        ])
+        mock_client = MagicMock()
+        mock_client.models.generate_content.side_effect = [
+            genai_errors.ServerError(503, {"error": {"code": 503, "status": "UNAVAILABLE"}}),
+            mock_response,
+        ]
+        mock_get_client.return_value = mock_client
+
+        result = analyze_meal_image(SAMPLE_JPEG_BYTES, "image/jpeg", allow_fallback=False)
+
+        assert result.provider == "gemini"
+        assert result.model_name == "gemini-3.5-flash-lite"
+        calls = mock_client.models.generate_content.call_args_list
+        assert len(calls) == 2
+        timeout_call_1 = calls[0].kwargs["config"].http_options.timeout
+        timeout_call_2 = calls[1].kwargs["config"].http_options.timeout
+        assert timeout_call_1 == 10000
+        assert timeout_call_2 == 4000
+
+    @patch("app.services.vision_adapter.get_gemini_client")
+    def test_analyze_meal_image_stops_cascade_when_total_timeout_exhausted(self, mock_get_client, monkeypatch):
+        """Once the single cascade budget reaches zero, later fallback models are not attempted."""
+        monkeypatch.setattr(settings, "VISION_CASCADE_TIMEOUT_SECONDS", 5.0)
+        monkeypatch.setattr(settings, "GEMINI_MODEL", "gemini-3.8-flash")
+
+        # start=10.0 (deadline=15.0), before model 1=10.0, after model 1 failure=15.5 (> deadline)
+        ticks = iter([10.0, 10.0, 15.5])
+        monkeypatch.setattr("app.services.vision_adapter.time.monotonic", lambda: next(ticks))
+
+        mock_client = MagicMock()
+        mock_client.models.generate_content.side_effect = TimeoutError("upstream timeout")
+        mock_get_client.return_value = mock_client
+
+        with pytest.raises(HTTPException) as exc_info:
+            analyze_meal_image(SAMPLE_JPEG_BYTES, "image/jpeg", allow_fallback=False)
+
+        assert exc_info.value.status_code == 504
+        assert "timed out" in exc_info.value.detail
+        assert mock_client.models.generate_content.call_count == 1
+
+    @patch("app.services.vision_adapter.get_gemini_client")
+    def test_analyze_meal_image_returns_fallback_when_cascade_times_out_and_allowed(self, mock_get_client, monkeypatch):
+        """When allow_fallback=True and total cascade budget expires, returns safe empty fallback."""
+        monkeypatch.setattr(settings, "VISION_CASCADE_TIMEOUT_SECONDS", 5.0)
+        ticks = iter([10.0, 10.0, 15.1])
+        monkeypatch.setattr("app.services.vision_adapter.time.monotonic", lambda: next(ticks))
+
+        mock_client = MagicMock()
+        mock_client.models.generate_content.side_effect = genai_errors.ServerError(
+            503, {"error": {"code": 503, "status": "UNAVAILABLE"}}
+        )
+        mock_get_client.return_value = mock_client
+
+        result = analyze_meal_image(SAMPLE_JPEG_BYTES, "image/jpeg", allow_fallback=True)
+        assert result.provider == "mock"
+        assert result.mode == "fallback"
+        assert result.candidates == []
+        assert mock_client.models.generate_content.call_count == 1
+
 
 # =============================================================================
 # 2. Vision Provider/Mode Metadata Tests

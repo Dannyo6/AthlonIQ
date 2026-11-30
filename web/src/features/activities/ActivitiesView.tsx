@@ -4,7 +4,7 @@ import { useAthloniqState } from "@/hooks/useAthloniqState";
 import { calculateRunningPace } from "@/lib/calculations";
 import { resolveDateInTimezone } from "@/lib/weeklyConsistency";
 import { ActivityType, BadmintonFormat } from "@/types";
-import { Activity, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { CALISTHENICS_SKILLS } from "./constants";
 import { useActivityFormDirty } from "./hooks/useActivityFormDirty";
 import { ActivityWeeklySummary } from "./components/ActivityWeeklySummary";
@@ -130,14 +130,13 @@ export const ActivitiesView: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-athloniq-border pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-athloniq-border pb-4">
         <div>
-          <h1 className="text-2xl font-black text-white flex items-center gap-2 tracking-tight">
-            <Activity className="h-6 w-6 text-athloniq-lime" />
+          <h2 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-[0.015em]">
             Sports &amp; Activity Tracker
-          </h1>
+          </h2>
           <p className="text-sm text-slate-400 mt-0.5">
-            Running, Badminton, Calisthenics. No fabricated calorie burn or heart rate.
+            Running, badminton, calisthenics, and other conditioning without fabricated estimates.
           </p>
         </div>
         <Button

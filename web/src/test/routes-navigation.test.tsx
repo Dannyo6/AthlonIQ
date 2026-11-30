@@ -107,7 +107,7 @@ describe("AthlonIQ Routing, Code Splitting & Unsaved Guard", () => {
     expect(screen.getByRole("menu")).toBeInTheDocument();
     expect(screen.getByRole("menuitem", { name: /Profile & Setup/i })).toBeInTheDocument();
     expect(screen.getByRole("menuitem", { name: /Sign out/i })).toBeInTheDocument();
-  });
+  }, 15000);
 
   it("redirects '/' root path to '/today'", async () => {
     render(

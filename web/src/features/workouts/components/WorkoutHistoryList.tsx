@@ -1,9 +1,8 @@
 import React from "react";
-import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { WorkoutSession } from "@/types";
-import { Dumbbell, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 
 export interface WorkoutHistoryListProps {
   workoutSessions: WorkoutSession[];
@@ -18,9 +17,8 @@ export const WorkoutHistoryList: React.FC<WorkoutHistoryListProps> = ({
 }) => {
   if (workoutSessions.length === 0) {
     return (
-      <div className="text-center py-16 text-slate-400 space-y-3">
-        <Dumbbell className="h-12 w-12 mx-auto text-slate-600" />
-        <p>No sessions logged yet. Start your first workout!</p>
+      <div className="border-y border-athloniq-border py-12 text-center text-slate-400 space-y-3">
+        <p className="text-sm">No sessions logged yet. Start your first workout!</p>
         {onBrowseTemplates && (
           <Button
             variant="outline"
@@ -39,7 +37,7 @@ export const WorkoutHistoryList: React.FC<WorkoutHistoryListProps> = ({
   );
 
   return (
-    <div className="space-y-4">
+    <div className="divide-y divide-athloniq-border border-y border-athloniq-border">
       {sortedSessions.map((session) => {
         const totalVolume = session.sets
           .filter((s) => s.isCompleted && !s.isBodyweight)
@@ -47,17 +45,17 @@ export const WorkoutHistoryList: React.FC<WorkoutHistoryListProps> = ({
         const prs = session.sets.filter((s) => s.isPr).length;
 
         return (
-          <Card key={session.id} className="space-y-3 hover:border-slate-700 transition-colors">
-            <div className="flex items-start justify-between">
+          <div key={session.id} className="py-4 space-y-2">
+            <div className="flex items-start justify-between gap-3">
               <div>
-                <h3 className="font-bold text-white text-base">{session.title}</h3>
+                <h3 className="font-semibold text-white text-base">{session.title}</h3>
                 <div className="text-xs text-slate-400 font-mono mt-0.5 tabular-nums">
                   {session.loggedDate}
                   {session.durationMinutes && ` · ${session.durationMinutes} min`}
                   {session.sessionRpe && ` · RPE ${session.sessionRpe}`}
                 </div>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 shrink-0">
                 {prs > 0 && (
                   <Badge variant="lime" className="font-mono tabular-nums">
                     {prs} PR{prs > 1 ? "s" : ""}
@@ -67,24 +65,25 @@ export const WorkoutHistoryList: React.FC<WorkoutHistoryListProps> = ({
                   {session.completed ? "COMPLETED" : "IN PROGRESS"}
                 </Badge>
                 <button
+                  type="button"
                   onClick={() => onDeleteSession(session.id)}
-                  className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors ml-1"
+                  className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
                   title="Delete workout entry"
                   aria-label="Delete workout entry"
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <Trash2 className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
             </div>
             {totalVolume > 0 && (
-              <div className="text-xs text-slate-400 font-mono tabular-nums border-t border-athloniq-border pt-2.5">
+              <div className="text-xs text-slate-400 font-mono tabular-nums">
                 Total Volume:{" "}
-                <span className="text-white font-bold">{totalVolume.toLocaleString()} kg</span>
+                <span className="text-white font-semibold">{totalVolume.toLocaleString()} kg</span>
                 {" · "}
                 {session.sets.filter((s) => s.isCompleted).length} sets completed
               </div>
             )}
-          </Card>
+          </div>
         );
       })}
     </div>

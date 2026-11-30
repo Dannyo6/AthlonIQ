@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
-import { Dumbbell, Plus, CheckCircle2 } from "lucide-react";
+import { Plus, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { useAthloniqState } from "@/hooks/useAthloniqState";
 import { WorkoutTemplate, ExerciseSet } from "@/types";
@@ -14,6 +14,7 @@ import { WorkoutEquipmentBanner } from "./components/WorkoutEquipmentBanner";
 import { WorkoutPlannedSession } from "./components/WorkoutPlannedSession";
 import { WorkoutTemplatePicker } from "./components/WorkoutTemplatePicker";
 import { WorkoutActiveSession } from "./components/WorkoutActiveSession";
+import { WorkoutFinishSheet } from "./components/WorkoutFinishSheet";
 import { WorkoutHistoryList } from "./components/WorkoutHistoryList";
 import { WorkoutPersonalRecords } from "./components/WorkoutPersonalRecords";
 
@@ -51,6 +52,7 @@ export const WorkoutsView: React.FC<WorkoutsViewProps> = ({ now }) => {
   const [sessionRpe, setSessionRpe] = useState<number | null>(null);
   const [sessionNotes, setSessionNotes] = useState("");
   const [sessionStartTime, setSessionStartTime] = useState<Date | null>(null);
+  const [showFinishSheet, setShowFinishSheet] = useState(false);
 
   // Rest timer state
   const [restTimer, setRestTimer] = useState<number>(0);
@@ -183,7 +185,18 @@ export const WorkoutsView: React.FC<WorkoutsViewProps> = ({ now }) => {
     );
   };
 
-  const finishSession = () => {
+  const moveExercise = (index: number, direction: -1 | 1) => {
+    setSessionExercises((prev) => {
+      const target = index + direction;
+      if (target < 0 || target >= prev.length) return prev;
+      const next = [...prev];
+      const [moved] = next.splice(index, 1);
+      next.splice(target, 0, moved);
+      return next;
+    });
+  };
+
+  const commitFinishSession = () => {
     const durationMinutes = sessionStartTime
       ? Math.round((Date.now() - sessionStartTime.getTime()) / 60000)
       : null;
@@ -201,6 +214,7 @@ export const WorkoutsView: React.FC<WorkoutsViewProps> = ({ now }) => {
       notes: sessionNotes,
     });
 
+    setShowFinishSheet(false);
     setSelectedTemplate(null);
     setSessionExercises([]);
     setSessionTitle("");
@@ -220,15 +234,13 @@ export const WorkoutsView: React.FC<WorkoutsViewProps> = ({ now }) => {
   return (
     <div className="space-y-6">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-athloniq-border pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-athloniq-border pb-4">
         <div>
-          <h2 className="text-2xl font-black text-white flex items-center gap-2 tracking-tight">
-            <Dumbbell className="h-6 w-6 text-athloniq-lime" />
-            Strength Training
+          <h2 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-[0.015em]">
+            Strength training
           </h2>
           <p className="text-sm text-slate-400 mt-0.5">
-            Equipment-aware training templates, live session logger, and
-            progression tracking.
+            Equipment-aware training templates, live set ledger, and progression tracking.
           </p>
         </div>
         {activeTab === "templates" && (
@@ -237,16 +249,16 @@ export const WorkoutsView: React.FC<WorkoutsViewProps> = ({ now }) => {
             className="min-h-[44px]"
             onClick={() => setActiveTab("active")}
           >
-            <Plus className="h-4 w-4" /> Custom Session
+            <Plus className="h-4 w-4" aria-hidden="true" /> Custom Session
           </Button>
         )}
         {activeTab === "active" && sessionExercises.length > 0 && (
           <Button
             variant="primary"
             className="min-h-[44px]"
-            onClick={finishSession}
+            onClick={() => setShowFinishSheet(true)}
           >
-            <CheckCircle2 className="h-4 w-4" /> Finish Session
+            <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> Finish Session
           </Button>
         )}
       </div>
@@ -325,13 +337,24 @@ export const WorkoutsView: React.FC<WorkoutsViewProps> = ({ now }) => {
           onAddSet={addSet}
           onUpdateSet={updateSet}
           onRemoveSet={removeSet}
-          onFinishSession={finishSession}
+          onMoveExercise={moveExercise}
+          onFinishSession={() => setShowFinishSheet(true)}
           onBrowseTemplates={() => setActiveTab("templates")}
           equipment={equipment}
           profile={profile}
           readiness={readiness}
         />
       )}
+
+      <WorkoutFinishSheet
+        isOpen={showFinishSheet}
+        sessionTitle={sessionTitle || selectedTemplate?.name || "Custom Session"}
+        sessionExercises={sessionExercises}
+        sessionStartTime={sessionStartTime}
+        sessionRpe={sessionRpe}
+        onCancel={() => setShowFinishSheet(false)}
+        onConfirm={commitFinishSession}
+      />
 
       {/* 5 & 6: History Tab (Session history + PRs from deterministic lib functions) */}
       {activeTab === "history" && (
